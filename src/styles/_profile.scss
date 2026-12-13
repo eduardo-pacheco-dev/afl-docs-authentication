@@ -119,24 +119,6 @@
   overflow-wrap: anywhere;
 }
 
-.profile-card__note {
-  margin: 0;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid var(--cds-border-subtle);
-  background: var(--cds-layer-accent-01);
-  color: var(--cds-text-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.profile-note {
-  max-width: 62ch;
-  margin: 2rem 0 0;
-  color: var(--cds-text-helper);
-  font-size: 0.8125rem;
-  line-height: 1.6;
-}
-
 @media (max-width: 52rem) {
   .profile-grid {
     grid-template-columns: 1fr;
@@ -164,10 +146,6 @@
   }
 
   .profile-field {
-    padding: 1rem 1.25rem;
-  }
-
-  .profile-card__note {
     padding: 1rem 1.25rem;
   }
 }

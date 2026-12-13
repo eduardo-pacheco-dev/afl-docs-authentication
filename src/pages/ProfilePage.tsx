@@ -71,18 +71,8 @@ export function ProfilePage() {
                 </dd>
               </div>
             </dl>
-            <p className="profile-card__note">
-              Para encerrar a sessão, use o menu da conta no cabeçalho e
-              selecione <strong>Sair</strong>.
-            </p>
           </Tile>
         </div>
-
-        <p className="profile-note">
-          Seus dados de acesso são persistidos na planilha de autenticação do
-          Google Sheets. Alterações de perfil e permissões serão adicionadas nas
-          próximas etapas do AFL Docs.
-        </p>
       </main>
     </div>
   );
