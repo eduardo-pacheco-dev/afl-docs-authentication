@@ -9,9 +9,6 @@ export function ProfilePage() {
 
   if (!user) return null;
 
-  const isGoogle = user.provider === 'google';
-  const providerLabel = isGoogle ? 'Google SSO' : 'E-mail e senha';
-
   return (
     <div className="profile-shell">
       <AppHeader />
@@ -32,7 +29,6 @@ export function ProfilePage() {
             </h1>
             <p className="profile-email">{user.email}</p>
             <div className="profile-tags">
-              <Tag type={isGoogle ? 'blue' : 'gray'}>{providerLabel}</Tag>
               <Tag type="green">Conta ativa</Tag>
             </div>
           </div>
@@ -51,16 +47,6 @@ export function ProfilePage() {
               <div className="profile-field">
                 <dt>E-mail</dt>
                 <dd>{user.email}</dd>
-              </div>
-              <div className="profile-field">
-                <dt>Origem do acesso</dt>
-                <dd>
-                  <Tag type={isGoogle ? 'blue' : 'gray'}>{providerLabel}</Tag>
-                </dd>
-              </div>
-              <div className="profile-field">
-                <dt>Identificador da conta</dt>
-                <dd className="profile-mono">{user.id}</dd>
               </div>
             </dl>
           </Tile>
