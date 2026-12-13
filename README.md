@@ -48,6 +48,7 @@ estão em [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
 ├─ mobile/auth-client.ts    # SDK TypeScript sem dependências (React Native/Expo)
 ├─ scripts/release.mjs      # push + nova versão + atualização da implantação
 ├─ docs/MOBILE_API.md       # contrato da API, SSO nativo, deep links, CORS
+├─ docs/openapi.yaml        # especificação OpenAPI 3.1 da API
 ├─ .clasp.json              # rootDir = appsscript
 ├─ .deploy.json             # ID da implantação de produção
 └─ package.json
@@ -238,6 +239,9 @@ curl -sS "https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec" \
 - O SDK TypeScript está em [`mobile/auth-client.ts`](mobile/auth-client.ts) e o
   contrato completo (ações, erros, Google Sign-In nativo e deep links) em
   [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
+- O contrato formal está em [`docs/openapi.yaml`](docs/openapi.yaml)
+  (OpenAPI 3.1). Valide com
+  `npx @redocly/cli lint docs/openapi.yaml` ou importe em Swagger UI/Postman.
 
 ## Segurança e limitações
 

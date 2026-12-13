@@ -5,6 +5,9 @@ O backend de autenticação roda no Google Apps Script e agora também expõe um
 mobile (React Native, Expo, Flutter, Android, iOS) autentica por HTTPS, sem
 precisar de sessão Google nem de acesso à planilha.
 
+O contrato formal está em [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1) e pode ser
+importado em Swagger UI, Postman, Insomnia ou usado para gerar clientes.
+
 ```
 App mobile ──HTTPS POST──▶ Web App /exec ──▶ AuthService ──▶ Google Sheets
 ```

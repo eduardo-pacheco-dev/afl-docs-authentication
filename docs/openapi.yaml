@@ -1,0 +1,779 @@
+openapi: 3.1.0
+
+info:
+  title: AFL Docs — Authentication API
+  version: 1.0.0
+  summary: Autenticação para a interface web e aplicativos mobile
+  description: |
+    API HTTP JSON do backend de autenticação do AFL Docs, hospedada em uma
+    Web App do Google Apps Script e persistida em Google Sheets.
+
+    ## Formato
+
+    Todas as operações usam `POST /exec` com corpo JSON:
+
+    ```json
+    { "action": "signIn", "payload": { "email": "ana@empresa.com", "password": "Senha123" } }
+    ```
+
+    O servidor aceita também o payload "achatado" (`{ "action": "signIn",
+    "email": "...", "password": "..." }`) e aliases de ação (`login`,
+    `sign_in`, `logout`, `forgotPassword`, `register`). Os schemas descrevem a
+    forma canônica (payload aninhado).
+
+    ## Envelope e status HTTP
+
+    O `ContentService` do Apps Script sempre responde **HTTP 200**, mesmo em
+    erros. Verifique o campo `ok` do envelope:
+
+    ```json
+    { "apiVersion": 1, "requestId": "uuid", "ok": true, "data": { } }
+    { "apiVersion": 1, "requestId": "uuid", "ok": false, "error": { "code": "...", "message": "..." } }
+    ```
+
+    O `requestId` deve ser informado no suporte.
+
+    ## Redirecionamento
+
+    O Apps Script responde `302` para `script.googleusercontent.com` e entrega
+    o resultado no redirecionamento. O cliente deve seguir o redirect trocando
+    `POST` por `GET` (comportamento padrão de `fetch`, OkHttp e NSURLSession).
+    Forçar `POST` no redirect causa `411 Length Required`.
+
+    ## Autenticação
+
+    Não há header `Authorization`. O token de sessão (64 caracteres hex) viaja
+    em `payload.token` nas ações `me` e `signOut`, sempre sobre HTTPS. Tokens
+    duram 7 dias; trate `session_expired` levando o usuário ao login.
+
+    ## Implantação
+
+    Use a URL `/exec` de uma **implantação versionada** com acesso "Qualquer
+    pessoa". A URL `/dev` e a implantação `@HEAD` exigem login Google e
+    redirecionam chamadas anônimas para `accounts.google.com`. O Apps Script
+    não permite cabeçalhos CORS nem responde a `OPTIONS`; apps nativos não são
+    afetados, WebViews precisam de requisições nativas (ex.: `CapacitorHttp`).
+
+    ## Google Sign-In
+
+    Envie o ID token do SDK nativo em `credential`. Os Client IDs Android/iOS
+    devem estar em `GOOGLE_CLIENT_IDS`; o Client ID Web em `GOOGLE_CLIENT_ID`.
+    O servidor valida `aud`, `iss`, `exp` e `email_verified` via
+    `https://oauth2.googleapis.com/tokeninfo`.
+
+    ## Recuperação de senha
+
+    `requestPasswordReset` sempre retorna sucesso genérico. O e-mail contém um
+    link válido por 30 minutos. Com `RESET_LINK_BASE` configurado, o link usa um
+    deep link (ex.: `afldocs://reset?token=...`).
+
+    Documentação complementar: `docs/MOBILE_API.md`.
+  contact:
+    name: AFL Docs — Engenharia
+  license:
+    name: Uso interno
+    identifier: LicenseRef-Proprietary
+
+security: []
+
+servers:
+  - url: https://script.google.com/macros/s/{deploymentId}/exec
+    description: Produção (implantação versionada)
+    variables:
+      deploymentId:
+        default: AKfycbz9JMMSzaizOsOpABDoRIH6Lz6KF5lLmd0ISmqNd-D_AjkSJBUgwPhlJ-OvAaMQxPY
+        description: ID da implantação de produção (veja `.deploy.json`).
+
+tags:
+  - name: Auth
+    description: Cadastro, login, sessão e recuperação de senha.
+  - name: Health
+    description: Diagnóstico e interface web.
+
+paths:
+  /exec:
+    post:
+      tags:
+        - Auth
+      operationId: callAuthAction
+      summary: Executa uma ação de autenticação
+      description: |
+        Ação selecionada pelo campo `action`. Cada ação tem seu próprio schema
+        de `payload` e de resposta de sucesso.
+
+        Códigos de erro possíveis: `invalid_request`, `unknown_action`,
+        `invalid_credentials`, `too_many_attempts`, `invalid_name`,
+        `invalid_email`, `weak_password`, `email_in_use`, `account_disabled`,
+        `session_expired`, `invalid_token`, `token_expired`, `token_used`,
+        `google_not_configured`, `google_invalid`, `google_unavailable`,
+        `server_error`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthActionRequest'
+            examples:
+              signIn:
+                summary: Login com e-mail e senha
+                value:
+                  action: signIn
+                  payload:
+                    email: ana@empresa.com
+                    password: Senha123
+              signUp:
+                summary: Cadastro
+                value:
+                  action: signUp
+                  payload:
+                    name: Ana Souza
+                    email: ana@empresa.com
+                    password: Senha123
+              google:
+                summary: Login com Google nativo
+                value:
+                  action: signInWithGoogle
+                  payload:
+                    credential: eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIn0.c2lnbmF0dXJl
+              me:
+                summary: Sessão atual
+                value:
+                  action: me
+                  payload:
+                    token: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      responses:
+        '200':
+          description: |
+            Envelope da API. Sempre HTTP 200; verifique `ok`. Em caso de erro,
+            `data` não existe e `error` é preenchido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthActionResponse'
+              examples:
+                session:
+                  summary: Login bem-sucedido
+                  value:
+                    apiVersion: 1
+                    requestId: 8afdea94-dd7d-40e3-a76b-ebe43d02c63e
+                    ok: true
+                    data:
+                      token: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+                      expiresAt: '2026-12-20T23:21:03.390Z'
+                      user:
+                        id: ddfdd626-b1ef-490a-8b8d-2b406a4616ab
+                        name: Ana Souza
+                        email: ana@empresa.com
+                        provider: password
+                        status: active
+                        createdAt: '2026-12-13T19:44:00.000Z'
+                        lastLoginAt: '2026-12-13T23:21:03.390Z'
+                invalidCredentials:
+                  summary: Credenciais inválidas
+                  value:
+                    apiVersion: 1
+                    requestId: 5227d0d8-eb9e-4d0d-b735-28ef85c7b08b
+                    ok: false
+                    error:
+                      code: invalid_credentials
+                      message: E-mail ou senha incorretos.
+                sessionExpired:
+                  summary: Sessão expirada
+                  value:
+                    apiVersion: 1
+                    requestId: 96856bfa-f3b0-47fc-afcb-17ecc06b2c3f
+                    ok: false
+                    error:
+                      code: session_expired
+                      message: Sua sessão expirou. Entre novamente.
+        '302':
+          description: |
+            Redirecionamento padrão do Apps Script para o endpoint de conteúdo.
+            O cliente deve seguir o `Location` com GET.
+          headers:
+            Location:
+              description: URL de conteúdo (`script.googleusercontent.com`).
+              schema:
+                type: string
+                format: uri
+        '411':
+          description: |
+            Erro de infraestrutura quando o redirect é seguido mantendo POST
+            sem corpo. Use um cliente que troque POST por GET no redirect.
+    get:
+      tags:
+        - Health
+      operationId: getWebAppOrHealth
+      summary: Health check ou interface web
+      description: |
+        Sem parâmetros, devolve a interface web em HTML. Com `?api=health`,
+        devolve o envelope JSON de diagnóstico. Esse endpoint é público.
+      parameters:
+        - name: api
+          in: query
+          required: false
+          description: Use `health` para obter JSON em vez do HTML.
+          schema:
+            type: string
+            enum:
+              - health
+      responses:
+        '200':
+          description: JSON de saúde quando `api=health`; HTML da aplicação caso contrário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                apiVersion: 1
+                requestId: 4c4b63b2-d5e6-4abd-b1b9-7db18f33cc3e
+                ok: true
+                data:
+                  status: ok
+                  app: AFL Docs
+                  serverTime: '2026-12-13T23:21:03.390Z'
+            text/html:
+              schema:
+                type: string
+                description: Bundle React da interface web.
+        '302':
+          description: Redirecionamento padrão do Apps Script para o endpoint de conteúdo.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        '404':
+          description: URL de implantação inexistente, removida ou mal copiada.
+
+components:
+  schemas:
+    # ----------------------------- Requests -----------------------------
+    AuthActionRequest:
+      title: Requisição de autenticação
+      description: |
+        `action` seleciona a operação. Aceita aliases normalizados (`login`,
+        `sign_in`, `SIGNIN`, `logout`, `register`, `forgotPassword`).
+      oneOf:
+        - $ref: '#/components/schemas/BootstrapRequest'
+        - $ref: '#/components/schemas/SignUpRequest'
+        - $ref: '#/components/schemas/SignInRequest'
+        - $ref: '#/components/schemas/GoogleSignInRequest'
+        - $ref: '#/components/schemas/RequestPasswordResetRequest'
+        - $ref: '#/components/schemas/ResetPasswordRequest'
+        - $ref: '#/components/schemas/MeRequest'
+        - $ref: '#/components/schemas/SignOutRequest'
+      discriminator:
+        propertyName: action
+        mapping:
+          bootstrap: '#/components/schemas/BootstrapRequest'
+          signUp: '#/components/schemas/SignUpRequest'
+          signIn: '#/components/schemas/SignInRequest'
+          signInWithGoogle: '#/components/schemas/GoogleSignInRequest'
+          requestPasswordReset: '#/components/schemas/RequestPasswordResetRequest'
+          resetPassword: '#/components/schemas/ResetPasswordRequest'
+          me: '#/components/schemas/MeRequest'
+          signOut: '#/components/schemas/SignOutRequest'
+
+    BootstrapRequest:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - bootstrap
+        payload:
+          type: object
+          additionalProperties: true
+          description: Opcional.
+
+    SignUpRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - signUp
+        payload:
+          type: object
+          required:
+            - name
+            - email
+            - password
+          properties:
+            name:
+              $ref: '#/components/schemas/Name'
+            email:
+              $ref: '#/components/schemas/Email'
+            password:
+              $ref: '#/components/schemas/NewPassword'
+
+    SignInRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - signIn
+        payload:
+          type: object
+          required:
+            - email
+            - password
+          properties:
+            email:
+              $ref: '#/components/schemas/Email'
+            password:
+              type: string
+              minLength: 1
+              maxLength: 128
+              writeOnly: true
+
+    GoogleSignInRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - signInWithGoogle
+        payload:
+          type: object
+          required:
+            - credential
+          properties:
+            credential:
+              type: string
+              description: |
+                ID token (JWT) emitido pelo Google Sign-In nativo ou pelo
+                Google Identity Services. Validado no servidor.
+              pattern: '^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$'
+
+    RequestPasswordResetRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - requestPasswordReset
+        payload:
+          type: object
+          required:
+            - email
+          properties:
+            email:
+              $ref: '#/components/schemas/Email'
+
+    ResetPasswordRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - resetPassword
+        payload:
+          type: object
+          required:
+            - token
+            - password
+          properties:
+            token:
+              type: string
+              description: Token recebido no link de recuperação (válido por 30 min, uso único).
+              minLength: 32
+              maxLength: 128
+            password:
+              $ref: '#/components/schemas/NewPassword'
+
+    MeRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - me
+        payload:
+          type: object
+          required:
+            - token
+          properties:
+            token:
+              $ref: '#/components/schemas/SessionToken'
+
+    SignOutRequest:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - signOut
+        payload:
+          type: object
+          required:
+            - token
+          properties:
+            token:
+              $ref: '#/components/schemas/SessionToken'
+
+    # ----------------------------- Responses ----------------------------
+    AuthActionResponse:
+      description: |
+        Um dos envelopes de sucesso ou o envelope de erro. O discriminator é
+        implícito pelo formato de `data`.
+      oneOf:
+        - $ref: '#/components/schemas/BootstrapSuccess'
+        - $ref: '#/components/schemas/SessionSuccess'
+        - $ref: '#/components/schemas/ResetRequestSuccess'
+        - $ref: '#/components/schemas/ResetPasswordSuccess'
+        - $ref: '#/components/schemas/MeSuccess'
+        - $ref: '#/components/schemas/SignOutSuccess'
+        - $ref: '#/components/schemas/ErrorResponse'
+
+    EnvelopeBase:
+      type: object
+      required:
+        - apiVersion
+        - requestId
+        - ok
+      properties:
+        apiVersion:
+          type: integer
+          enum:
+            - 1
+        requestId:
+          type: string
+          format: uuid
+          description: Identificador da requisição para suporte.
+        ok:
+          type: boolean
+
+    BootstrapSuccess:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              $ref: '#/components/schemas/BootstrapInfo'
+
+    SessionSuccess:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              $ref: '#/components/schemas/AuthSession'
+
+    ResetRequestSuccess:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              $ref: '#/components/schemas/ResetRequestResult'
+
+    ResetPasswordSuccess:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+
+    MeSuccess:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              type: object
+              required:
+                - user
+              properties:
+                user:
+                  $ref: '#/components/schemas/AuthUser'
+
+    SignOutSuccess:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              type: object
+              required:
+                - signedOut
+              properties:
+                signedOut:
+                  type: boolean
+                  enum:
+                    - true
+
+    ErrorResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - error
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - false
+            error:
+              $ref: '#/components/schemas/ApiError'
+
+    HealthResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - ok
+            - data
+          properties:
+            ok:
+              type: boolean
+              enum:
+                - true
+            data:
+              type: object
+              required:
+                - status
+                - app
+                - serverTime
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - ok
+                app:
+                  type: string
+                  example: AFL Docs
+                serverTime:
+                  type: string
+                  format: date-time
+
+    # ------------------------------ Models ------------------------------
+    BootstrapInfo:
+      type: object
+      required:
+        - appName
+        - googleClientId
+        - devMode
+        - googleSessionAvailable
+      properties:
+        appName:
+          type: string
+          example: AFL Docs
+        googleClientId:
+          type: string
+          description: |
+            Client ID Web do Google Identity Services. Pode ser vazio. Não use
+            este valor no SDK nativo Android/iOS.
+        devMode:
+          type: boolean
+          description: Quando `true`, a recuperação retorna `devToken`.
+        googleSessionAvailable:
+          type: boolean
+          description: |
+            Indica se `Session.getActiveUser()` expôs um e-mail (deploy
+            executando como o usuário que acessa).
+
+    AuthSession:
+      type: object
+      required:
+        - token
+        - expiresAt
+        - user
+      properties:
+        token:
+          $ref: '#/components/schemas/SessionToken'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Expiração da sessão (7 dias).
+        user:
+          $ref: '#/components/schemas/AuthUser'
+
+    AuthUser:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - provider
+        - status
+        - createdAt
+        - lastLoginAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Ana Souza
+        email:
+          $ref: '#/components/schemas/Email'
+        provider:
+          type: string
+          enum:
+            - password
+            - google
+        status:
+          type: string
+          enum:
+            - active
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+
+    ResetRequestResult:
+      type: object
+      required:
+        - delivered
+      properties:
+        delivered:
+          type: boolean
+          description: Sempre `true` em produção (não revela se o e-mail existe).
+        devToken:
+          type: string
+          description: Presente apenas quando `DEV_MODE=true`. Nunca em produção.
+        resetLink:
+          type: string
+          description: Link de redefinição quando `DEV_MODE=true`.
+        emailSent:
+          type: boolean
+          description: Diagnóstico disponível apenas em `DEV_MODE`.
+
+    ApiError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - unknown_action
+            - invalid_credentials
+            - too_many_attempts
+            - invalid_name
+            - invalid_email
+            - weak_password
+            - email_in_use
+            - account_disabled
+            - session_expired
+            - invalid_token
+            - token_expired
+            - token_used
+            - google_not_configured
+            - google_invalid
+            - google_unavailable
+            - server_error
+        message:
+          type: string
+          description: Mensagem em português, pronta para exibição.
+
+    # ----------------------------- Primitives ---------------------------
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      description: Normalizado para minúsculas no servidor.
+      example: ana@empresa.com
+
+    Name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      example: Ana Souza
+
+    SessionToken:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+      description: |
+        Token opaco de sessão. Guarde em Keychain/Keystore e envie apenas em
+        `payload.token` (HTTPS).
+      example: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+    NewPassword:
+      type: string
+      minLength: 8
+      maxLength: 128
+      pattern: '^(?=.*[A-Za-z])(?=.*[0-9]).{8,128}$'
+      description: Mínimo de 8 caracteres, com pelo menos uma letra e um número.
+      writeOnly: true
