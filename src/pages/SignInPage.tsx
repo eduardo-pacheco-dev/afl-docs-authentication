@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+﻿import { useCallback, useState, type FormEvent } from 'react';
 import {
   Button,
   Checkbox,
@@ -53,7 +53,7 @@ export function SignInPage() {
     setSubmitting(true);
     try {
       await signIn({ email, password, remember });
-      navigate('/conta', { replace: true });
+      navigate('/perfil', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -67,7 +67,7 @@ export function SignInPage() {
       setGoogleBusy(true);
       try {
         await signInWithGoogle(credential);
-        navigate('/conta', { replace: true });
+        navigate('/perfil', { replace: true });
       } catch (err) {
         setError(errorMessage(err));
       } finally {

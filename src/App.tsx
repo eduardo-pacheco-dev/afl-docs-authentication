@@ -6,7 +6,7 @@ import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { RecoveryPage } from './pages/RecoveryPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
-import { AccountPage } from './pages/AccountPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 function FullScreenLoader() {
   return (
@@ -24,7 +24,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function AnonymousOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
-  if (status === 'authenticated') return <Navigate to="/conta" replace />;
+  if (status === 'authenticated') return <Navigate to="/perfil" replace />;
   return <>{children}</>;
 }
 
@@ -61,18 +61,20 @@ export default function App() {
       />
       <Route path="/reset" element={<ResetPasswordPage />} />
       <Route
-        path="/conta"
+        path="/perfil"
         element={
           <RequireAuth>
-            <AccountPage />
+            <ProfilePage />
           </RequireAuth>
         }
       />
+      <Route path="/conta" element={<Navigate to="/perfil" replace />} />
+      <Route path="/profile" element={<Navigate to="/perfil" replace />} />
       <Route
         path="*"
         element={
           <Navigate
-            to={status === 'authenticated' ? '/conta' : '/signin'}
+            to={status === 'authenticated' ? '/perfil' : '/signin'}
             replace
           />
         }

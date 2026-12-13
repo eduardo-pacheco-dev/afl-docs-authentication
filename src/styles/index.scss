@@ -6,12 +6,19 @@
 
 @use 'fonts';
 @use 'auth';
-@use 'account';
+@use 'app-header';
+@use 'profile';
 
 :root {
   --app-font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   --app-font-mono: 'IBM Plex Mono', Menlo, 'Courier New', monospace;
   --app-accent: #0f62fe;
+}
+
+.app-theme {
+  min-height: 100vh;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
 }
 
 html,

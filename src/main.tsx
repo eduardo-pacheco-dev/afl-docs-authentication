@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
+import { Theme } from '@carbon/react';
 import App from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import './styles/index.scss';
@@ -12,10 +13,12 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <HashRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </HashRouter>
+    <Theme theme="white" className="app-theme">
+      <HashRouter>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </HashRouter>
+    </Theme>
   </StrictMode>
 );

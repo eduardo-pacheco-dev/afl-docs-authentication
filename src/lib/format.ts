@@ -7,7 +7,3 @@ export function formatDateTime(iso: string | null | undefined): string {
     timeStyle: 'short',
   }).format(date);
 }
-
-export function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] || name;
-}

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Theme } from '@carbon/react';
 import { useAuth } from '../auth/AuthProvider';
+import { BrandGlyph } from './BrandGlyph';
 
 interface AuthLayoutProps {
   eyebrow?: string;
@@ -27,7 +28,7 @@ export function AuthLayout({
         <div className="auth-brand__grid" aria-hidden="true" />
         <div className="auth-brand__content">
           <Link className="auth-wordmark" to="/signin" aria-label={bootstrap.appName}>
-            <Wordmark />
+            <BrandGlyph />
             <span className="auth-wordmark__label">{bootstrap.appName}</span>
           </Link>
 
@@ -53,12 +54,7 @@ export function AuthLayout({
       <main className="auth-main">
         <div className="auth-panel">
           <div className="auth-panel__brand">
-            <span className="auth-wordmark__glyph" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
+            <BrandGlyph />
             <span>{bootstrap.appName}</span>
           </div>
 
@@ -78,16 +74,5 @@ export function AuthLayout({
         </p>
       </main>
     </div>
-  );
-}
-
-function Wordmark() {
-  return (
-    <span className="auth-wordmark__glyph" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <i />
-    </span>
   );
 }

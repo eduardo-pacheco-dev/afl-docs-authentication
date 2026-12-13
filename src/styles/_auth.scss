@@ -88,7 +88,7 @@ $stack-breakpoint: 62rem;
   color: var(--cds-link-primary);
 }
 
-.auth-wordmark__glyph {
+.brand-glyph {
   display: grid;
   flex: none;
   grid-template-columns: repeat(2, 9px);
@@ -96,13 +96,13 @@ $stack-breakpoint: 62rem;
   gap: 3px;
 }
 
-.auth-wordmark__glyph i {
+.brand-glyph i {
   display: block;
   background: var(--app-accent);
 }
 
-.auth-wordmark__glyph i:nth-child(2),
-.auth-wordmark__glyph i:nth-child(3) {
+.brand-glyph i:nth-child(2),
+.brand-glyph i:nth-child(3) {
   opacity: 0.55;
 }
 

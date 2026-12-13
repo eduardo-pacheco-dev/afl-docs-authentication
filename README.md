@@ -30,7 +30,7 @@ estão em [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
 .
 ├─ index.html               # template do Vite (não vai para o Apps Script)
 ├─ src/
-│  ├─ pages/                # SignIn, SignUp, Recovery, ResetPassword, Account
+│  ├─ pages/                # SignIn, SignUp, Recovery, ResetPassword, Profile
 │  ├─ components/           # AuthLayout, alertas, botão Google
 │  ├─ auth/AuthProvider.tsx # sessão, login/logout, restauração de token
 │  ├─ lib/                  # cliente da API, tipagens, validações, mock
