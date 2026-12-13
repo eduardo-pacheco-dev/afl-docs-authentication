@@ -1,0 +1,38 @@
+// IBM Plex é embutida via _fonts.scss (woff2 em src/fonts). Desativamos o
+// @font-face do Carbon para evitar URLs `~@ibm/plex/...` no bundle.
+@use '@carbon/react' with (
+  $css--font-face: false
+);
+
+@use 'fonts';
+@use 'auth';
+@use 'account';
+
+:root {
+  --app-font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --app-font-mono: 'IBM Plex Mono', Menlo, 'Courier New', monospace;
+  --app-accent: #0f62fe;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+  font-family: var(--app-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: var(--cds-background);
+}

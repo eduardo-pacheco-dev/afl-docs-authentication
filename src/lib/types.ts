@@ -1,0 +1,42 @@
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  provider: 'password' | 'google' | string;
+  status: string;
+  createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export interface AuthSession {
+  token: string;
+  expiresAt: string;
+  user: AuthUser;
+}
+
+export interface BootstrapInfo {
+  appName: string;
+  googleClientId: string;
+  devMode: boolean;
+  googleSessionAvailable: boolean;
+}
+
+export interface SignUpInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface SignInInput {
+  email: string;
+  password: string;
+}
+
+export interface ResetRequestResult {
+  delivered: boolean;
+  devToken?: string;
+  resetLink?: string;
+  emailSent?: boolean;
+}
+
+export type AuthStatus = 'loading' | 'anonymous' | 'authenticated';

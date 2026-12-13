@@ -1,0 +1,8 @@
+node_modules/
+dist/
+
+# Gerado pelo `npm run build` e enviado pelo `clasp push`
+appsscript/index.html
+
+.DS_Store
+*.log
