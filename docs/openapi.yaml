@@ -1,11 +1,11 @@
 openapi: 3.1.0
 
 info:
-  title: AFL Docs — Authentication API
+  title: AFL Engenharia — Authentication API
   version: 1.2.0
   summary: Autenticação para a interface web e aplicativos mobile
   description: |
-    API HTTP JSON do backend de autenticação do AFL Docs, hospedada em uma
+    API HTTP JSON do backend de autenticação da AFL Engenharia, hospedada em uma
     Web App do Google Apps Script e persistida em Google Sheets.
 
     ## Formato
@@ -69,7 +69,7 @@ info:
 
     Documentação complementar: `docs/MOBILE_API.md`.
   contact:
-    name: AFL Docs — Engenharia
+    name: AFL Engenharia
   license:
     name: Uso interno
     identifier: LicenseRef-Proprietary
@@ -232,7 +232,7 @@ paths:
                 ok: true
                 data:
                   status: ok
-                  app: AFL Docs
+                  app: AFL Engenharia
                   serverTime: '2026-12-13T23:21:03.390Z'
             text/html:
               schema:
@@ -708,7 +708,7 @@ components:
                     - ok
                 app:
                   type: string
-                  example: AFL Docs
+                  example: AFL Engenharia
                 serverTime:
                   type: string
                   format: date-time
@@ -724,7 +724,7 @@ components:
       properties:
         appName:
           type: string
-          example: AFL Docs
+          example: AFL Engenharia
         googleClientId:
           type: string
           description: |

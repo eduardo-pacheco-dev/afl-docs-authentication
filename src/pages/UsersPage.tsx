@@ -326,8 +326,8 @@ export function UsersPage() {
             </p>
             <h1 className="users-title">Usuários</h1>
             <p className="users-lede">
-              Gerencie quem pode acessar o AFL Docs, os papéis de acesso e o
-              status das contas.
+              Gerencie quem pode acessar a AFL Engenharia, os papéis de acesso e
+              o status das contas.
             </p>
           </div>
           <Button

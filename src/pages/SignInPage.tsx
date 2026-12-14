@@ -80,7 +80,7 @@ export function SignInPage() {
   return (
     <AuthLayout
       eyebrow="Bem-vindo de volta"
-      title="Entrar no AFL Docs"
+      title="Entrar na AFL Engenharia"
       description="Use sua conta corporativa ou entre com e-mail e senha para acessar a biblioteca técnica."
       footer={
         <p className="auth-switch">

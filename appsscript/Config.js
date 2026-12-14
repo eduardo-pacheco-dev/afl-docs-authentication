@@ -5,7 +5,7 @@
  */
 
 var APP_DEFAULTS = {
-  appName: 'AFL Docs',
+  appName: 'AFL Engenharia',
   sessionTtlMinutes: 60 * 24 * 7, // 7 dias
   resetTtlMinutes: 30,
   hashIterations: 600,

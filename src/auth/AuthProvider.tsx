@@ -25,7 +25,7 @@ import type {
 const TOKEN_KEY = 'afl-docs.auth.token';
 
 const DEFAULT_BOOTSTRAP: BootstrapInfo = {
-  appName: 'AFL Docs',
+  appName: 'AFL Engenharia',
   googleClientId: '',
   devMode: false,
   googleSessionAvailable: false,

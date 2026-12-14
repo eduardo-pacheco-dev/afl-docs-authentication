@@ -1,6 +1,6 @@
-# AFL Docs — Autenticação
+# AFL Engenharia — Autenticação
 
-Aplicação de autenticação para o **AFL Docs**: cadastro, login, recuperação e
+Aplicação de autenticação para a **AFL Engenharia**: cadastro, login, recuperação e
 redefinição de senha, **edição de perfil** (nome, sobrenome e e-mail),
 **alteração de senha**, **gerenciamento de usuários** por administradores e
 **SSO com Google**. A interface usa **React +
@@ -125,7 +125,7 @@ Configurações do projeto → **Propriedades do script**:
 | `RESET_LINK_BASE`  | não         | Base do link de recuperação (ex.: `afldocs://reset`) para deep link.      |
 | `ADMIN_EMAILS`     | para admin  | E-mails de administradores, separados por vírgula (bootstrap do papel).   |
 | `DEV_MODE`         | não         | `true` devolve `devToken` na recuperação de senha. **Nunca use em produção.** |
-| `APP_NAME`         | não         | Nome exibido na interface (padrão: `AFL Docs`).                           |
+| `APP_NAME`         | não         | Nome exibido na interface (padrão: `AFL Engenharia`).                     |
 
 ## SSO com Google
 

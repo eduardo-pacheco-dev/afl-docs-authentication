@@ -37,7 +37,7 @@ curl -sS "https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec?api=health"
   "apiVersion": 1,
   "requestId": "…",
   "ok": true,
-  "data": { "status": "ok", "app": "AFL Docs", "serverTime": "2026-12-13T…" }
+  "data": { "status": "ok", "app": "AFL Engenharia", "serverTime": "2026-12-13T…" }
 }
 ```
 

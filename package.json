@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Autenticação (cadastro, login, recuperação e SSO Google) do AFL Docs — React + Carbon + Google Apps Script",
+  "description": "Autenticação (cadastro, login, recuperação e SSO Google) da AFL Engenharia — React + Carbon + Google Apps Script",
   "engines": {
     "node": ">=20"
   },

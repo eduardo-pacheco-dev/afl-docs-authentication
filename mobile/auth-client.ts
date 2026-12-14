@@ -1,5 +1,5 @@
 /**
- * Cliente TypeScript da API de autenticação do AFL Docs.
+ * Cliente TypeScript da API de autenticação da AFL Engenharia.
  *
  * Funciona em React Native, Expo, Flutter (via chamadas HTTP equivalentes),
  * Android/iOS nativos ou qualquer runtime com `fetch`.

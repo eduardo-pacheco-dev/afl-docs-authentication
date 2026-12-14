@@ -170,7 +170,7 @@ export const mockApi = {
   async bootstrap(): Promise<BootstrapInfo> {
     await wait(150);
     return {
-      appName: 'AFL Docs',
+      appName: 'AFL Engenharia',
       googleClientId: '',
       devMode: true,
       googleSessionAvailable: true,

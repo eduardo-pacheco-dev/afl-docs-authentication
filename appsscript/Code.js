@@ -1,5 +1,5 @@
 /**
- * AFL Docs — Autenticação
+ * AFL Engenharia — Autenticação
  * Ponto de entrada da Web App (Google Apps Script / HtmlService).
  *
  * O bundle React é gerado pelo Vite em `appsscript/index.html`
