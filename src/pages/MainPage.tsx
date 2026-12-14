@@ -1,5 +1,5 @@
 import { useEffect, useReducer, type KeyboardEvent } from 'react';
-import { Close, Launch } from '@carbon/icons-react';
+import { Close } from '@carbon/icons-react';
 import { AppHeader } from '../components/AppHeader';
 import {
   isMicrofrontendMessageOrigin,
@@ -111,9 +111,6 @@ export function MainPage() {
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
-  const activeTab =
-    state.tabs.find((tab) => tab.id === state.activeId) ?? state.tabs[0];
-
   const handleTabKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
     index: number
@@ -190,16 +187,6 @@ export function MainPage() {
             );
           })}
         </div>
-
-        <a
-          className="microfrontend-tabs__external"
-          href={activeTab.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Launch size={12} aria-hidden="true" />
-          <span>Abrir em nova aba</span>
-        </a>
       </div>
 
       <main className="microfrontend-body">
