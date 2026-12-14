@@ -224,6 +224,25 @@ function deleteSessionsForUser_(userId) {
   deleteRows_('sessions', rowsToDelete);
 }
 
+/**
+ * Remove as sessões do usuário, preservando a sessão atual.
+ */
+function deleteOtherSessionsForUser_(userId, keepTokenHash) {
+  var sheet = getSheet_('sessions');
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var values = sheet
+    .getRange(2, 1, lastRow - 1, SHEETS.sessions.columns.length)
+    .getValues();
+  var rowsToDelete = [];
+  for (var i = 0; i < values.length; i++) {
+    var sameUser = String(values[i][1]) === userId;
+    var isCurrent = String(values[i][0]) === keepTokenHash;
+    if (sameUser && !isCurrent) rowsToDelete.push(i + 2);
+  }
+  deleteRows_('sessions', rowsToDelete);
+}
+
 function purgeExpiredSessions_() {
   var sheet = getSheet_('sessions');
   var lastRow = sheet.getLastRow();

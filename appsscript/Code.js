@@ -64,6 +64,14 @@ function apiSignInWithGoogle(payload) {
   return runApi_('signInWithGoogle', payload);
 }
 
+function apiUpdateProfile(payload) {
+  return runApi_('updateProfile', payload);
+}
+
+function apiChangePassword(payload) {
+  return runApi_('changePassword', payload);
+}
+
 function apiRequestPasswordReset(payload) {
   return runApi_('requestPasswordReset', payload);
 }

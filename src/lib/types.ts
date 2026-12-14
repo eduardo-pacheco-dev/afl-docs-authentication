@@ -6,6 +6,7 @@ export interface AuthUser {
   status: string;
   createdAt: string;
   lastLoginAt: string | null;
+  hasPassword: boolean;
 }
 
 export interface AuthSession {
@@ -30,6 +31,16 @@ export interface SignUpInput {
 export interface SignInInput {
   email: string;
   password: string;
+}
+
+export interface UpdateProfileInput {
+  name: string;
+  email: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface ResetRequestResult {

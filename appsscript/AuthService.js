@@ -139,6 +139,100 @@ var AuthService = {
     });
   },
 
+  updateProfile: function (payload) {
+    var token = String(payload.token || '').trim();
+    var name = normalizeName_(payload.name);
+    var email = normalizeEmail_(payload.email);
+
+    if (!token) {
+      return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+    if (name.length < 2 || name.length > 120) {
+      return fail_('invalid_name', 'Informe seu nome completo.');
+    }
+    if (name.split(' ').length < 2) {
+      return fail_('invalid_name', 'Informe nome e sobrenome.');
+    }
+    if (!isValidEmail_(email)) {
+      return fail_('invalid_email', 'Informe um e-mail válido.');
+    }
+
+    return withLock_(function () {
+      var session = findValidSessionByToken_(token);
+      if (!session) {
+        return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
+      }
+      var user = findUserById_(session.userId);
+      if (!user || user.status !== 'active') {
+        return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
+      }
+
+      if (user.email !== email) {
+        if (user.provider === 'google') {
+          return fail_(
+            'email_locked_google',
+            'O e-mail desta conta é gerenciado pelo Google e não pode ser alterado aqui.'
+          );
+        }
+        var existing = findUserByEmail_(email);
+        if (existing && existing.id !== user.id) {
+          return fail_('email_in_use', 'Já existe uma conta com este e-mail.');
+        }
+      }
+
+      user.name = name;
+      user.email = email;
+      user.updatedAt = nowIso_();
+      updateUser_(user);
+
+      return ok_({ user: publicUser_(user) });
+    });
+  },
+
+  changePassword: function (payload) {
+    var token = String(payload.token || '').trim();
+    var currentPassword = String(payload.currentPassword || '');
+    var newPassword = String(payload.newPassword || '');
+
+    if (!token) {
+      return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+    var passwordIssue = passwordError_(newPassword);
+    if (passwordIssue) {
+      return fail_(passwordIssue.code, passwordIssue.message);
+    }
+
+    return withLock_(function () {
+      var session = findValidSessionByToken_(token);
+      if (!session) {
+        return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
+      }
+      var user = findUserById_(session.userId);
+      if (!user || user.status !== 'active') {
+        return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
+      }
+
+      if (user.passwordHash) {
+        if (!currentPassword || !verifyPassword_(currentPassword, user.passwordHash)) {
+          return fail_('invalid_password', 'A senha atual está incorreta.');
+        }
+      }
+
+      user.passwordHash = hashPassword_(
+        newPassword,
+        makeSalt_(),
+        APP_DEFAULTS.hashIterations
+      );
+      user.updatedAt = nowIso_();
+      updateUser_(user);
+
+      // Mantém a sessão atual e encerra as demais.
+      deleteOtherSessionsForUser_(user.id, session.tokenHash);
+
+      return ok_({ changed: true, user: publicUser_(user) });
+    });
+  },
+
   requestPasswordReset: function (payload) {
     var email = normalizeEmail_(payload.email);
     if (!isValidEmail_(email)) {
@@ -236,8 +330,8 @@ var AuthService = {
     if (!token) {
       return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
     }
-    var session = findSessionByTokenHash_(sha256Hex_(token));
-    if (!session || isExpiredIso_(session.expiresAt)) {
+    var session = findValidSessionByToken_(token);
+    if (!session) {
       return fail_('session_expired', 'Sua sessão expirou. Entre novamente.');
     }
     var user = findUserById_(session.userId);
@@ -268,7 +362,16 @@ function publicUser_(user) {
     status: user.status,
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt,
+    hasPassword: !!user.passwordHash,
   };
+}
+
+function findValidSessionByToken_(token) {
+  var raw = String(token || '').trim();
+  if (!raw) return null;
+  var session = findSessionByTokenHash_(sha256Hex_(raw));
+  if (!session || isExpiredIso_(session.expiresAt)) return null;
+  return session;
 }
 
 function startSession_(user) {

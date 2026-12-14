@@ -4,9 +4,11 @@ import type {
   AuthSession,
   AuthUser,
   BootstrapInfo,
+  ChangePasswordInput,
   ResetRequestResult,
   SignInInput,
   SignUpInput,
+  UpdateProfileInput,
 } from './types';
 
 type Envelope<T> =
@@ -131,6 +133,29 @@ export const api = {
     return hasServerBridge()
       ? callServer<ResetRequestResult>('apiRequestPasswordReset', { email })
       : mock(() => mockApi.requestPasswordReset(email));
+  },
+
+  updateProfile(
+    token: string,
+    input: UpdateProfileInput
+  ): Promise<{ user: AuthUser }> {
+    const payload = { token, ...input };
+    return hasServerBridge()
+      ? callServer<{ user: AuthUser }>('apiUpdateProfile', payload)
+      : mock(() => mockApi.updateProfile(token, input));
+  },
+
+  changePassword(
+    token: string,
+    input: ChangePasswordInput
+  ): Promise<{ changed: boolean; user: AuthUser }> {
+    const payload = { token, ...input };
+    return hasServerBridge()
+      ? callServer<{ changed: boolean; user: AuthUser }>(
+          'apiChangePassword',
+          payload
+        )
+      : mock(() => mockApi.changePassword(token, input));
   },
 
   resetPassword(token: string, password: string): Promise<{ email: string }> {

@@ -1,7 +1,8 @@
 # AFL Docs — Autenticação
 
 Aplicação de autenticação para o **AFL Docs**: cadastro, login, recuperação e
-redefinição de senha, além de **SSO com Google**. A interface usa **React +
+redefinição de senha, **edição de perfil** (nome, sobrenome e e-mail),
+**alteração de senha** e **SSO com Google**. A interface usa **React +
 IBM Carbon Design System** com a fonte **IBM Plex**, e o backend é uma
 **Web App do Google Apps Script** com persistência em **Google Sheets**.
 
@@ -212,6 +213,8 @@ Todas as chamadas usam `google.script.run` e retornam
 | `apiSignUp`               | `{ name, email, password }` | `{ token, expiresAt, user }` |
 | `apiSignIn`               | `{ email, password }`| `{ token, expiresAt, user }`     |
 | `apiSignInWithGoogle`     | `{ credential? }`    | `{ token, expiresAt, user }`     |
+| `apiUpdateProfile`        | `{ token, name, email }` | `{ user }`                   |
+| `apiChangePassword`       | `{ token, currentPassword?, newPassword }` | `{ changed, user }` |
 | `apiRequestPasswordReset` | `{ email }`          | `{ delivered }` (+ campos dev)   |
 | `apiResetPassword`        | `{ token, password }`| `{ email }`                      |
 | `apiMe`                   | `{ token }`          | `{ user }`                       |
@@ -245,6 +248,8 @@ curl -sS "https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec" \
 
 ## Segurança e limitações
 
+- Alterar a senha mantém a sessão atual e encerra as demais sessões da conta.
+- Contas criadas via Google não podem alterar o e-mail (`email_locked_google`).
 - O Apps Script não oferece PBKDF2/Argon2/bcrypt. A senha usa **SHA-256 iterado
   (600 rodadas) com salt aleatório por usuário**. É um compromisso razoável para
   este volume, mas um backend dedicado permitiria Argon2id.

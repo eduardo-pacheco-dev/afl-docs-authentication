@@ -72,6 +72,22 @@
   margin-top: 2rem;
 }
 
+.profile-card--security {
+  grid-column: 1 / -1;
+}
+
+.profile-notice {
+  max-width: 100%;
+  margin: 1.5rem 0 0;
+}
+
+.profile-modal-hint {
+  margin: 0 0 1rem;
+  color: var(--cds-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .profile-card.cds--tile {
   padding: 0;
   border: 1px solid var(--cds-border-subtle);
@@ -79,8 +95,16 @@
 }
 
 .profile-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.profile-card__header .cds--btn {
+  flex: none;
 }
 
 .profile-card__title {

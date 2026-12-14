@@ -26,6 +26,8 @@ export interface AuthUser {
   status: string;
   createdAt: string;
   lastLoginAt: string | null;
+  /** Indica se a conta já possui uma senha definida. */
+  hasPassword: boolean;
 }
 
 export interface AuthSession {
@@ -59,6 +61,17 @@ export interface ResetRequestResult {
   devToken?: string;
   resetLink?: string;
   emailSent?: boolean;
+}
+
+export interface UpdateProfileInput {
+  name: string;
+  email: string;
+}
+
+export interface ChangePasswordInput {
+  /** Obrigatório quando a conta já possui senha. */
+  currentPassword?: string;
+  newPassword: string;
 }
 
 export interface ApiErrorPayload {
@@ -143,6 +156,27 @@ export class AflAuthClient {
 
   async requestPasswordReset(email: string): Promise<ResetRequestResult> {
     return this.call<ResetRequestResult>('requestPasswordReset', { email });
+  }
+
+  async updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+    if (!this.token) {
+      throw new AflAuthError('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+    const data = await this.call<{ user: AuthUser }>('updateProfile', {
+      ...input,
+    });
+    return data.user;
+  }
+
+  async changePassword(input: ChangePasswordInput): Promise<AuthUser> {
+    if (!this.token) {
+      throw new AflAuthError('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+    const data = await this.call<{ changed: boolean; user: AuthUser }>(
+      'changePassword',
+      { ...input }
+    );
+    return data.user;
   }
 
   async resetPassword(token: string, password: string): Promise<{ email: string }> {

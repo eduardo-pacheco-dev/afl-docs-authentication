@@ -86,12 +86,15 @@ As ações são normalizadas: `signIn`, `sign_in` e `SIGNIN` são equivalentes.
 | `signUp`                | `name`, `email`, `password`    | `{ token, expiresAt, user }`       |
 | `signIn`                | `email`, `password`            | `{ token, expiresAt, user }`       |
 | `signInWithGoogle`      | `credential` (ID token Google) | `{ token, expiresAt, user }`       |
+| `updateProfile`         | `token`, `name`, `email`       | `{ user }`                         |
+| `changePassword`        | `token`, `newPassword`, `currentPassword?` | `{ changed, user }`    |
 | `requestPasswordReset`  | `email`                        | `{ delivered: true }`              |
 | `resetPassword`         | `token`, `password`            | `{ email }`                        |
 | `me`                    | `token`                        | `{ user }`                         |
 | `signOut`               | `token`                        | `{ signedOut: true }`              |
 
-Para `me` e `signOut`, envie o token da sessão em `payload.token`:
+Para `me`, `signOut`, `updateProfile` e `changePassword`, envie o token da
+sessão em `payload.token`:
 
 ```json
 { "action": "me", "payload": { "token": "64-caracteres-hex" } }
@@ -156,6 +159,18 @@ try {
 const session = await auth.signIn({ email, password });
 await SecureStore.setItemAsync('afl.token', session.token);
 
+// Perfil
+const user = await auth.updateProfile({
+  name: 'Ana Souza',
+  email: 'ana@empresa.com',
+});
+
+// Senha (em contas Google, currentPassword pode ser omitido)
+await auth.changePassword({
+  currentPassword: 'Senha123',
+  newPassword: 'NovaSenha456',
+});
+
 // Logout
 await auth.signOut();
 await SecureStore.deleteItemAsync('afl.token');
@@ -192,6 +207,10 @@ O servidor valida assinatura, `iss`, `exp`, `email_verified` e `aud` contra a
 lista `GOOGLE_CLIENT_IDS` + `GOOGLE_CLIENT_ID`. Se a conta não existir, ela é
 criada com `provider: "google"`; se já existir com senha, o acesso é vinculado
 pelo e-mail verificado.
+
+O campo `hasPassword` do usuário indica se a conta já possui senha. Contas
+criadas via Google podem definir a primeira senha com `changePassword`, sem
+informar `currentPassword`.
 
 No cliente TS:
 
@@ -271,6 +290,8 @@ não há suporte a CORS:
 | `email_in_use`         | E-mail já cadastrado                                     |
 | `account_disabled`     | Conta desativada                                         |
 | `session_expired`      | Token ausente, inválido ou expirado                      |
+| `invalid_password`     | Senha atual incorreta                                    |
+| `email_locked_google`  | E-mail de conta Google não pode ser alterado             |
 | `invalid_token`        | Link de redefinição inválido                             |
 | `token_expired`        | Link de redefinição expirado                             |
 | `token_used`           | Link de redefinição já utilizado                         |
@@ -285,6 +306,9 @@ não há suporte a CORS:
 
 - Tokens de sessão duram **7 dias**; guarde-os com segurança e trate
   `session_expired` levando o usuário ao login.
+- Alterar a senha mantém a sessão atual e encerra as demais sessões da conta.
+- Contas criadas via Google não podem alterar o e-mail pela API
+  (`email_locked_google`); o e-mail é gerenciado pela conta Google.
 - A API é pública (como qualquer endpoint de login). A proteção vem do HTTPS,
   dos hashes de senha, do limite de tentativas e dos tokens.
 - O limite de tentativas é por e-mail — o Apps Script não expõe o IP do cliente.

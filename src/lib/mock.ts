@@ -8,12 +8,21 @@ import type {
   AuthSession,
   AuthUser,
   BootstrapInfo,
+  ChangePasswordInput,
   ResetRequestResult,
   SignInInput,
   SignUpInput,
+  UpdateProfileInput,
 } from './types';
 
-interface MockUser extends AuthUser {
+interface MockUser {
+  id: string;
+  name: string;
+  email: string;
+  provider: 'password' | 'google' | string;
+  status: string;
+  createdAt: string;
+  lastLoginAt: string | null;
   passwordDigest: string;
 }
 
@@ -59,8 +68,22 @@ function digest(value: string): string {
 }
 
 function toPublicUser(user: MockUser): AuthUser {
-  const { passwordDigest: _passwordDigest, ...publicUser } = user;
-  return publicUser;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    provider: user.provider,
+    status: user.status,
+    createdAt: user.createdAt,
+    lastLoginAt: user.lastLoginAt,
+    hasPassword: Boolean(user.passwordDigest),
+  };
+}
+
+function findSessionUser(db: MockDb, token: string): MockUser | undefined {
+  const userId = db.sessions[token];
+  if (!userId) return undefined;
+  return db.users.find((candidate) => candidate.id === userId);
 }
 
 function findUser(db: MockDb, email: string): MockUser | undefined {
@@ -199,6 +222,64 @@ export const mockApi = {
       resetLink: `#/reset?token=${encodeURIComponent(token)}`,
       emailSent: false,
     };
+  },
+
+  async updateProfile(
+    token: string,
+    input: UpdateProfileInput
+  ): Promise<{ user: AuthUser }> {
+    await wait();
+    const db = readDb();
+    const user = findSessionUser(db, token);
+    if (!user || user.status !== 'active') {
+      throw new ApiError('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+
+    const name = input.name.trim().replace(/\s+/g, ' ');
+    const email = input.email.trim().toLowerCase();
+    if (name.split(' ').length < 2) {
+      throw new ApiError('invalid_name', 'Informe nome e sobrenome.');
+    }
+    if (user.email !== email) {
+      if (user.provider === 'google') {
+        throw new ApiError(
+          'email_locked_google',
+          'O e-mail desta conta é gerenciado pelo Google e não pode ser alterado aqui.'
+        );
+      }
+      if (db.users.some((candidate) => candidate.email === email && candidate.id !== user.id)) {
+        throw new ApiError('email_in_use', 'Já existe uma conta com este e-mail.');
+      }
+    }
+
+    user.name = name;
+    user.email = email;
+    writeDb(db);
+    return { user: toPublicUser(user) };
+  },
+
+  async changePassword(
+    token: string,
+    input: ChangePasswordInput
+  ): Promise<{ changed: boolean; user: AuthUser }> {
+    await wait();
+    const db = readDb();
+    const user = findSessionUser(db, token);
+    if (!user || user.status !== 'active') {
+      throw new ApiError('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+    if (user.passwordDigest && user.passwordDigest !== digest(input.currentPassword)) {
+      throw new ApiError('invalid_password', 'A senha atual está incorreta.');
+    }
+
+    user.passwordDigest = digest(input.newPassword);
+    Object.keys(db.sessions).forEach((sessionToken) => {
+      if (db.sessions[sessionToken] === user.id && sessionToken !== token) {
+        delete db.sessions[sessionToken];
+      }
+    });
+    writeDb(db);
+    return { changed: true, user: toPublicUser(user) };
   },
 
   async resetPassword(token: string, password: string): Promise<{ email: string }> {

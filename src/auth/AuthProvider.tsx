@@ -8,13 +8,16 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from '../lib/api';
+import { ApiError } from '../lib/errors';
 import type {
   AuthSession,
   AuthStatus,
   AuthUser,
   BootstrapInfo,
+  ChangePasswordInput,
   SignInInput,
   SignUpInput,
+  UpdateProfileInput,
 } from '../lib/types';
 
 const TOKEN_KEY = 'afl-docs.auth.token';
@@ -65,6 +68,8 @@ interface AuthContextValue {
   signIn(input: SignInInput & { remember?: boolean }): Promise<void>;
   signUp(input: SignUpInput): Promise<void>;
   signInWithGoogle(credential?: string): Promise<void>;
+  updateProfile(input: UpdateProfileInput): Promise<void>;
+  changePassword(input: ChangePasswordInput): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -152,6 +157,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applySession]
   );
 
+  const updateProfile = useCallback(
+    async (input: UpdateProfileInput) => {
+      if (!token) {
+        throw new ApiError('session_expired', 'Sua sessão expirou. Entre novamente.');
+      }
+      const { user: updated } = await api.updateProfile(token, input);
+      setUser(updated);
+    },
+    [token]
+  );
+
+  const changePassword = useCallback(
+    async (input: ChangePasswordInput) => {
+      if (!token) {
+        throw new ApiError('session_expired', 'Sua sessão expirou. Entre novamente.');
+      }
+      const { user: updated } = await api.changePassword(token, input);
+      setUser(updated);
+    },
+    [token]
+  );
+
   const signOut = useCallback(async () => {
     const currentToken = token;
     dropToken();
@@ -176,9 +203,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signInWithGoogle,
+      updateProfile,
+      changePassword,
       signOut,
     }),
-    [status, user, bootstrap, bootstrapReady, signIn, signUp, signInWithGoogle, signOut]
+    [
+      status,
+      user,
+      bootstrap,
+      bootstrapReady,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      updateProfile,
+      changePassword,
+      signOut,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
