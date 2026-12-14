@@ -8,6 +8,7 @@ import { RecoveryPage } from './pages/RecoveryPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { UsersPage } from './pages/UsersPage';
+import { MainPage } from './pages/MainPage';
 
 function FullScreenLoader() {
   return (
@@ -25,7 +26,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function AnonymousOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
-  if (status === 'authenticated') return <Navigate to="/perfil" replace />;
+  if (status === 'authenticated') return <Navigate to="/inicio" replace />;
   return <>{children}</>;
 }
 
@@ -69,6 +70,14 @@ export default function App() {
       />
       <Route path="/reset" element={<ResetPasswordPage />} />
       <Route
+        path="/inicio"
+        element={
+          <RequireAuth>
+            <MainPage />
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/perfil"
         element={
           <RequireAuth>
@@ -76,7 +85,9 @@ export default function App() {
           </RequireAuth>
         }
       />
-      <Route path="/conta" element={<Navigate to="/perfil" replace />} />
+      <Route path="/conta" element={<Navigate to="/inicio" replace />} />
+      <Route path="/home" element={<Navigate to="/inicio" replace />} />
+      <Route path="/app" element={<Navigate to="/inicio" replace />} />
       <Route path="/profile" element={<Navigate to="/perfil" replace />} />
       <Route
         path="/usuarios"
@@ -91,7 +102,7 @@ export default function App() {
         path="*"
         element={
           <Navigate
-            to={status === 'authenticated' ? '/perfil' : '/signin'}
+            to={status === 'authenticated' ? '/inicio' : '/signin'}
             replace
           />
         }

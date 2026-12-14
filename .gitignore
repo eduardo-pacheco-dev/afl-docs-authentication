@@ -4,5 +4,9 @@ dist/
 # Gerado pelo `npm run build` e enviado pelo `clasp push`
 appsscript/index.html
 
+# Variáveis locais (use .env.example como referência)
+.env
+.env.local
+
 .DS_Store
 *.log

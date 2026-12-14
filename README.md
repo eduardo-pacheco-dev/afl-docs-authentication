@@ -32,8 +32,9 @@ estão em [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
 .
 ├─ index.html               # template do Vite (não vai para o Apps Script)
 ├─ src/
-│  ├─ pages/                # SignIn, SignUp, Recovery, ResetPassword, Profile
-│  ├─ components/           # AuthLayout, alertas, botão Google
+│  ├─ pages/                # Main, SignIn, SignUp, Recovery, Reset, Profile, Users
+│  ├─ components/           # AuthLayout, header, alertas, botão Google
+│  ├─ config/               # URL do microfrontend principal
 │  ├─ auth/AuthProvider.tsx # sessão, login/logout, restauração de token
 │  ├─ lib/                  # cliente da API, tipagens, validações, mock
 │  ├─ styles/               # Carbon + layout + fontes
@@ -50,7 +51,9 @@ estão em [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
 ├─ mobile/auth-client.ts    # SDK TypeScript sem dependências (React Native/Expo)
 ├─ scripts/release.mjs      # push + nova versão + atualização da implantação
 ├─ docs/MOBILE_API.md       # contrato da API, SSO nativo, deep links, CORS
+├─ docs/MICROFRONTEND.md    # iframe principal, requisitos e diagnóstico
 ├─ docs/openapi.yaml        # especificação OpenAPI 3.1 da API
+├─ .env.example             # exemplo de VITE_MAIN_MICROFRONTEND_URL
 ├─ .clasp.json              # rootDir = appsscript
 ├─ .deploy.json             # ID da implantação de produção
 └─ package.json
@@ -73,6 +76,23 @@ automaticamente um backend simulado (`src/lib/mock.ts`) apoiado em
 
 Os dados do mock ficam apenas no navegador e não entram na planilha. Para
 recomeçar do zero, apague a chave `afl-docs-auth.mock.v1` do `localStorage`.
+
+## Página principal (microfrontend)
+
+Após o login, a rota **`/inicio`** carrega a plataforma em um `iframe`, mantendo
+o header do shell com perfil, administração e logout. O item **Abrir
+plataforma** no menu abre a URL em uma nova aba.
+
+A URL padrão está em `src/config/microfrontend.ts` e pode ser trocada no build:
+
+```bash
+VITE_MAIN_MICROFRONTEND_URL="https://..." npm run release
+```
+
+A aplicação remota precisa permitir ser embutida
+(`XFrameOptionsMode.ALLOWALL`) e a URL `/a/macros/aflengenharia.com/...` exige
+sessão no Google Workspace do domínio. Requisitos, isolamento e diagnóstico
+estão em [`docs/MICROFRONTEND.md`](docs/MICROFRONTEND.md).
 
 ## Build e publicação
 

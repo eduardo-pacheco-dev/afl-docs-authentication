@@ -7,12 +7,15 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
+  Home,
+  Launch,
   Logout,
   UserAvatar,
   UserMultiple,
   UserProfile,
 } from '@carbon/icons-react';
 import { useAuth } from '../auth/AuthProvider';
+import { MAIN_MICROFRONTEND_URL } from '../config/microfrontend';
 import { BrandGlyph } from './BrandGlyph';
 
 /**
@@ -108,6 +111,18 @@ export function AppHeader() {
     }
   };
 
+  const handleHome = () => {
+    closeMenu();
+    if (location.pathname !== '/inicio') {
+      navigate('/inicio');
+    }
+  };
+
+  const handleOpenPlatform = () => {
+    closeMenu();
+    window.open(MAIN_MICROFRONTEND_URL, '_blank', 'noopener,noreferrer');
+  };
+
   const handleUsers = () => {
     closeMenu();
     if (location.pathname !== '/usuarios') {
@@ -130,7 +145,7 @@ export function AppHeader() {
   return (
     <header className="app-header">
       <Link
-        to="/perfil"
+        to="/inicio"
         className="app-header__brand"
         aria-label={bootstrap.appName}
       >
@@ -182,6 +197,16 @@ export function AppHeader() {
                 type="button"
                 role="menuitem"
                 className="app-header__menu-item"
+                onClick={handleHome}
+              >
+                <Home size={16} aria-hidden="true" />
+                <span>Início</span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                className="app-header__menu-item"
                 onClick={handleProfile}
               >
                 <UserProfile size={16} aria-hidden="true" />
@@ -199,6 +224,16 @@ export function AppHeader() {
                   <span>Usuários</span>
                 </button>
               ) : null}
+
+              <button
+                type="button"
+                role="menuitem"
+                className="app-header__menu-item"
+                onClick={handleOpenPlatform}
+              >
+                <Launch size={16} aria-hidden="true" />
+                <span>Abrir plataforma</span>
+              </button>
 
               <button
                 type="button"

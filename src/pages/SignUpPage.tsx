@@ -56,7 +56,7 @@ export function SignUpPage() {
     setSubmitting(true);
     try {
       await signUp({ name, email, password });
-      navigate('/perfil', { replace: true });
+      navigate('/inicio', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -69,7 +69,7 @@ export function SignUpPage() {
     setGoogleBusy(true);
     try {
       await signInWithGoogle(credential);
-      navigate('/perfil', { replace: true });
+      navigate('/inicio', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
