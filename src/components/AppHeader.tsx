@@ -8,14 +8,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
   Home,
-  Launch,
   Logout,
   UserAvatar,
   UserMultiple,
   UserProfile,
 } from '@carbon/icons-react';
 import { useAuth } from '../auth/AuthProvider';
-import { MAIN_MICROFRONTEND_URL } from '../config/microfrontend';
 import { BrandGlyph } from './BrandGlyph';
 
 /**
@@ -116,11 +114,6 @@ export function AppHeader() {
     if (location.pathname !== '/inicio') {
       navigate('/inicio');
     }
-  };
-
-  const handleOpenPlatform = () => {
-    closeMenu();
-    window.open(MAIN_MICROFRONTEND_URL, '_blank', 'noopener,noreferrer');
   };
 
   const handleUsers = () => {
@@ -224,16 +217,6 @@ export function AppHeader() {
                   <span>Usuários</span>
                 </button>
               ) : null}
-
-              <button
-                type="button"
-                role="menuitem"
-                className="app-header__menu-item"
-                onClick={handleOpenPlatform}
-              >
-                <Launch size={16} aria-hidden="true" />
-                <span>Abrir plataforma</span>
-              </button>
 
               <button
                 type="button"

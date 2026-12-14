@@ -9,6 +9,8 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { UsersPage } from './pages/UsersPage';
 import { MainPage } from './pages/MainPage';
+import { TermsPage } from './pages/TermsPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 
 function FullScreenLoader() {
   return (
@@ -69,6 +71,13 @@ export default function App() {
         }
       />
       <Route path="/reset" element={<ResetPasswordPage />} />
+      <Route path="/termos" element={<TermsPage />} />
+      <Route path="/privacidade" element={<PrivacyPage />} />
+      <Route path="/terms" element={<Navigate to="/termos" replace />} />
+      <Route
+        path="/privacy"
+        element={<Navigate to="/privacidade" replace />}
+      />
       <Route
         path="/inicio"
         element={

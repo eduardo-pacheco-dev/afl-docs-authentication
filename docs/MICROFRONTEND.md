@@ -16,8 +16,6 @@ perfil, administração e logout.
 - Após login, cadastro ou SSO, o usuário é direcionado para `/inicio`.
 - `/perfil`, `/usuarios` e as telas de autenticação continuam sendo páginas do
   shell.
-- O item **Abrir plataforma** no menu da conta abre o microfrontend em uma nova
-  aba — útil se o iframe for bloqueado.
 
 ## URL
 
@@ -211,8 +209,10 @@ habilitado por padrão para não expor dados a um iframe sem contrato.
 Se a área do iframe ficar em branco ou mostrar login:
 
 1. Confirme `XFrameOptionsMode.ALLOWALL` na aplicação remota.
-2. Verifique se o usuário está logado no domínio `aflengenharia.com`.
+2. Verifique se o usuário está logado no Google conforme o acesso configurado na
+   implantação.
 3. Teste em uma janela normal (não anônima) e verifique cookies de terceiros.
-4. Use **Abrir plataforma** no menu para validar a URL diretamente.
+4. Copie a URL do microfrontend e abra diretamente em uma nova aba do navegador
+   para validar o acesso.
 5. Inspecione o console do navegador para mensagens de `frame-ancestors` ou
    `X-Frame-Options`.

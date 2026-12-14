@@ -32,7 +32,7 @@ estão em [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
 .
 ├─ index.html               # template do Vite (não vai para o Apps Script)
 ├─ src/
-│  ├─ pages/                # Main, SignIn, SignUp, Recovery, Reset, Profile, Users
+│  ├─ pages/                # Main, SignIn, SignUp, Recovery, Reset, Profile, Users, Terms, Privacy
 │  ├─ components/           # AuthLayout, header, alertas, botão Google
 │  ├─ config/               # URL do microfrontend principal
 │  ├─ auth/AuthProvider.tsx # sessão, login/logout, restauração de token
@@ -81,8 +81,7 @@ recomeçar do zero, apague a chave `afl-docs-auth.mock.v1` do `localStorage`.
 
 Após o login, a rota **`/inicio`** carrega a plataforma em um `iframe`, mantendo
 o header do shell com perfil, administração e logout. A plataforma abre em abas
-internas: o app remoto pode solicitar novas abas via `postMessage`; o item
-**Abrir plataforma** do menu abre a URL principal em uma nova janela.
+internas e o app remoto pode solicitar novas abas via `postMessage`.
 
 A URL padrão está em `src/config/microfrontend.ts` e pode ser trocada no build:
 

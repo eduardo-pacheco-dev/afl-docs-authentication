@@ -31,23 +31,6 @@ export function AuthLayout({
             <BrandGlyph />
             <span className="auth-wordmark__label">{bootstrap.appName}</span>
           </Link>
-
-          <div className="auth-brand__message">
-            <p className="auth-brand__eyebrow">Biblioteca técnica</p>
-            <h2 className="auth-brand__title">
-              Documentação crítica, acessível com segurança.
-            </h2>
-            <p className="auth-brand__lede">
-              Normas, especificações e procedimentos de engenharia em um só
-              lugar — com sessão protegida e dados no Google Workspace.
-            </p>
-          </div>
-
-          <ul className="auth-brand__meta">
-            <li>Carbon Design System</li>
-            <li>Login com Google</li>
-            <li>Persistência em Google Sheets</li>
-          </ul>
         </div>
       </Theme>
 
@@ -69,9 +52,17 @@ export function AuthLayout({
           {footer ? <div className="auth-footer">{footer}</div> : null}
         </div>
 
-        <p className="auth-legal">
-          © {year} {bootstrap.appName} · Acesso restrito a usuários autorizados
-        </p>
+        <div className="auth-legal">
+          <p className="auth-legal__copyright">
+            © {year} {bootstrap.appName} · Acesso restrito a usuários
+            autorizados
+          </p>
+          <nav className="auth-legal__links" aria-label="Documentos legais">
+            <Link to="/termos">Termos de uso</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/privacidade">Privacidade</Link>
+          </nav>
+        </div>
       </main>
     </div>
   );

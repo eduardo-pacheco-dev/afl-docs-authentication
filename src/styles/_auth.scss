@@ -106,72 +106,6 @@ $stack-breakpoint: 62rem;
   opacity: 0.55;
 }
 
-.auth-brand__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 0 1.25rem;
-  color: var(--cds-text-helper);
-  font-family: var(--app-font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.auth-brand__eyebrow::before {
-  content: '';
-  width: 1.5rem;
-  height: 1px;
-  background: var(--app-accent);
-}
-
-.auth-brand__title {
-  max-width: 18ch;
-  margin: 0 0 1.25rem;
-  color: var(--cds-text-primary);
-  font-size: clamp(2rem, 3.1vw, 2.875rem);
-  font-weight: 300;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-}
-
-.auth-brand__lede {
-  max-width: 36ch;
-  margin: 0;
-  color: var(--cds-text-secondary);
-  font-size: 1rem;
-  line-height: 1.65;
-}
-
-.auth-brand__meta {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 1.5rem 0 0;
-  border-top: 1px solid var(--cds-border-subtle);
-  list-style: none;
-}
-
-.auth-brand__meta li {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--cds-text-helper);
-  font-family: var(--app-font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.auth-brand__meta li::before {
-  content: '';
-  flex: none;
-  width: 5px;
-  height: 5px;
-  background: var(--app-accent);
-}
-
 /* ------------------------------- Form ------------------------------ */
 
 .auth-main {
@@ -180,7 +114,7 @@ $stack-breakpoint: 62rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem) 3.5rem;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem) 5rem;
   background: var(--cds-background);
 }
 
@@ -340,6 +274,17 @@ $stack-breakpoint: 62rem;
   font-size: 0.6875rem;
 }
 
+.auth-terms__links {
+  margin: 0;
+  color: var(--cds-text-helper);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.auth-terms__links a {
+  color: var(--cds-link-primary);
+}
+
 .auth-footer {
   margin-top: 2rem;
   padding-top: 1.25rem;
@@ -386,6 +331,26 @@ $stack-breakpoint: 62rem;
   color: var(--cds-text-helper);
   font-size: 0.6875rem;
   text-align: center;
+}
+
+.auth-legal__copyright {
+  margin: 0;
+}
+
+.auth-legal__links {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.auth-legal__links a {
+  color: var(--cds-link-primary);
+  text-decoration: none;
+}
+
+.auth-legal__links a:hover {
+  text-decoration: underline;
 }
 
 /* ----------------------------- Responsivo -------------------------- */

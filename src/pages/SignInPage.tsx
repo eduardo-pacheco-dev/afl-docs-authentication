@@ -121,7 +121,7 @@ export function SignInPage() {
           <div className="auth-row-between">
             <Checkbox
               id="signin-remember"
-              labelText="Manter sessão ativa"
+              labelText="Lembrar-se de mim"
               checked={remember}
               onChange={(_event, { checked }) => setRemember(checked)}
             />

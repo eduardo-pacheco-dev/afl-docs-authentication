@@ -8,7 +8,7 @@ import {
   TextInput,
 } from '@carbon/react';
 import { ArrowRight } from '@carbon/icons-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { AuthLayout } from '../components/AuthLayout';
 import { FormError } from '../components/FormAlert';
@@ -141,6 +141,18 @@ export function SignUpPage() {
             checked={accepted}
             onChange={(_event, { checked }) => setAccepted(checked)}
           />
+
+          <p className="auth-terms__links">
+            Leia os{' '}
+            <Link to="/termos" target="_blank" rel="noreferrer">
+              Termos de Uso
+            </Link>{' '}
+            e a{' '}
+            <Link to="/privacidade" target="_blank" rel="noreferrer">
+              Política de Privacidade
+            </Link>
+            .
+          </p>
 
           <Button
             type="submit"
