@@ -24,7 +24,7 @@ perfil, administração e logout.
 O padrão está em `src/config/microfrontend.ts`:
 
 ```
-https://script.google.com/a/macros/aflengenharia.com/s/AKfycbyadiTW0lpy0lTVZPL8bYraA6N9TI2I-LnBw8Ekv_BksbwVBg-vuWcr5Lxjg5vdsME/exec
+https://script.google.com/macros/s/AKfycbxYxKBazlq2gAa69m9bZREDHBjHTBWHMIGD3IaL-eVr12y5aelfk1SVgYdbosDAZ_Q/exec
 ```
 
 Para trocar sem editar código, defina no build:
@@ -54,17 +54,143 @@ domínio do shell.
 
 ### 2. Sessão Google / acesso
 
-A URL `/a/macros/aflengenharia.com/...` é uma implantação de domínio. O iframe
-usa a sessão Google do navegador; por isso:
+A URL é uma implantação Apps Script (`/macros/s/...`). O iframe usa a sessão
+Google do navegador:
 
-- o usuário precisa estar autenticado no Google Workspace da AFL Engenharia;
+- se a implantação não estiver com acesso **"Qualquer pessoa"**, o usuário
+  precisa estar logado e o iframe pode cair na tela de login do Google;
 - navegadores com bloqueio rígido de cookies de terceiros podem impedir a
   sessão dentro do iframe;
-- o acesso da implantação precisa permitir os usuários esperados.
+- confira as configurações **Executar como** e **Quem tem acesso** da
+  implantação.
 
 ### 3. HTTPS
 
 A URL precisa ser `https://` (a padrão já é).
+
+## Abas internas
+
+A barra abaixo do header mantém uma aba fixa **Plataforma** e cria novas abas
+quando o microfrontend solicita. Cada aba tem seu próprio `iframe`; abas
+inativas ficam ocultas, preservando o estado da página.
+
+O shell adiciona **`afl_shell=1`** à URL de cada iframe. O app remoto deve usar
+esse parâmetro (ou `window.__AFL_SHELL_EMBED__`, injetado pelo backend) para
+ativar a interceptação; fora do shell, mantenha o comportamento normal de links.
+
+### Contrato `postMessage`
+
+O app remoto pode pedir a abertura de uma aba enviando para os ancestrais:
+
+```js
+window.parent.postMessage(
+  {
+    type: 'afl:shell:navigate',
+    url: 'https://script.google.com/macros/s/.../exec?page=...',
+    title: 'Relatórios',
+  },
+  '*'
+);
+```
+
+O shell valida a origem (`script.google.com` ou `*.googleusercontent.com`) e a
+URL: precisa ser `https`, no host `script.google.com` e em uma implantação
+Apps Script (`/macros/s/...` ou `/a/macros/...`). URLs fora desse escopo são
+ignoradas.
+
+### Snippet para a aplicação remota
+
+Adicione no HTML da aplicação remota (o conteúdo carregado no iframe). O
+exemplo intercepta links canônicos do Apps Script e envia a mensagem para todos
+os ancestrais — necessário porque o Apps Script adiciona iframes intermediários:
+
+```html
+<script>
+  (function () {
+    var SHELL_MESSAGE = 'afl:shell:navigate';
+    var APP_PREFIXES = ['/macros/s/', '/a/macros/'];
+    var SHELL_PARAM = 'afl_shell';
+
+    function isShellMode() {
+      if (window.__AFL_SHELL_EMBED__ === true) return true;
+      try {
+        return new URLSearchParams(location.search).get(SHELL_PARAM) === '1';
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function notifyShell(url, title) {
+      var message = { type: SHELL_MESSAGE, url: url, title: title };
+      var win = window;
+      var visited = [];
+      for (var depth = 0; depth < 8; depth++) {
+        if (!win.parent || win.parent === win) break;
+        win = win.parent;
+        if (visited.indexOf(win) !== -1) break;
+        visited.push(win);
+        try {
+          win.postMessage(message, '*');
+        } catch (err) {
+          /* ignora ancestrais inacessíveis */
+        }
+      }
+    }
+
+    document.addEventListener(
+      'click',
+      function (event) {
+        if (!isShellMode()) return;
+
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+
+        var el = event.target;
+        while (el && el !== document && el.tagName !== 'A') {
+          el = el.parentElement;
+        }
+        if (!el || el.tagName !== 'A' || el.target === '_blank') return;
+
+        var href = el.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || /^javascript:/i.test(href)) {
+          return;
+        }
+
+        var url = new URL(el.href, location.href);
+        if (url.origin !== 'https://script.google.com') return;
+
+        var inApp = APP_PREFIXES.some(function (prefix) {
+          return url.pathname.indexOf(prefix) === 0;
+        });
+        if (!inApp) return;
+
+        event.preventDefault();
+        var title = (
+          el.getAttribute('data-shell-title') ||
+          el.textContent ||
+          'Nova aba'
+        ).trim();
+        notifyShell(url.href, title);
+      },
+      true
+    );
+  })();
+</script>
+```
+
+Se o app remoto já controla a navegação (SPA), chame `notifyShell` diretamente
+no roteador, sem depender do clique em `<a>`.
+
+> O shell abre apenas URLs sob o caminho da plataforma. Para liberar outro
+> domínio, ajuste `resolveMicrofrontendUrl` em `src/config/microfrontend.ts`.
 
 ## Isolamento e segurança
 

@@ -3,7 +3,7 @@
  * Pode ser sobrescrita no build com VITE_MAIN_MICROFRONTEND_URL.
  */
 const DEFAULT_MAIN_MICROFRONTEND_URL =
-  'https://script.google.com/a/macros/aflengenharia.com/s/AKfycbyadiTW0lpy0lTVZPL8bYraA6N9TI2I-LnBw8Ekv_BksbwVBg-vuWcr5Lxjg5vdsME/exec';
+  'https://script.google.com/macros/s/AKfycbxYxKBazlq2gAa69m9bZREDHBjHTBWHMIGD3IaL-eVr12y5aelfk1SVgYdbosDAZ_Q/exec';
 
 const envUrl = import.meta.env.VITE_MAIN_MICROFRONTEND_URL as
   | string
@@ -13,3 +13,52 @@ export const MAIN_MICROFRONTEND_URL =
   typeof envUrl === 'string' && envUrl.trim()
     ? envUrl.trim()
     : DEFAULT_MAIN_MICROFRONTEND_URL;
+
+const BASE_URL = new URL(MAIN_MICROFRONTEND_URL);
+const ALLOWED_APP_PATH_PREFIXES = ['/macros/s/', '/a/macros/'];
+
+/**
+ * Valida URLs que podem ser abertas em abas do shell.
+ * Restringe ao script.google.com e a implantações Apps Script.
+ */
+export function resolveMicrofrontendUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 4096) return null;
+
+  let url: URL;
+  try {
+    url = new URL(value, BASE_URL);
+  } catch {
+    return null;
+  }
+
+  if (url.protocol !== 'https:') return null;
+  if (url.origin !== BASE_URL.origin) return null;
+  if (url.username || url.password) return null;
+
+  const isMain = url.pathname === BASE_URL.pathname;
+  const inAppPath = ALLOWED_APP_PATH_PREFIXES.some((prefix) =>
+    url.pathname.startsWith(prefix)
+  );
+
+  return isMain || inAppPath ? url.href : null;
+}
+
+/**
+ * O conteúdo do microfrontend roda em um iframe do Apps Script
+ * (googleusercontent.com) ou no próprio script.google.com.
+ */
+export function isMicrofrontendMessageOrigin(origin: string): boolean {
+  return (
+    origin === BASE_URL.origin || origin.endsWith('.googleusercontent.com')
+  );
+}
+
+/**
+ * O shell informa ao microfrontend que ele está embutido. O app remoto usa
+ * esse parâmetro para interceptar cliques e abrir abas internas.
+ */
+export function withShellEmbedFlag(value: string): string {
+  const url = new URL(value);
+  url.searchParams.set('afl_shell', '1');
+  return url.href;
+}

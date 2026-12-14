@@ -80,8 +80,10 @@ recomeçar do zero, apague a chave `afl-docs-auth.mock.v1` do `localStorage`.
 ## Página principal (microfrontend)
 
 Após o login, a rota **`/inicio`** carrega a plataforma em um `iframe`, mantendo
-o header do shell com perfil, administração e logout. O item **Abrir
-plataforma** no menu abre a URL em uma nova aba.
+o header do shell com perfil, administração e logout. A plataforma abre em abas
+internas: o app remoto pode solicitar novas abas via `postMessage`; o link
+**Abrir em nova aba** da barra abre a aba ativa e o item do menu abre a URL
+principal em uma nova janela.
 
 A URL padrão está em `src/config/microfrontend.ts` e pode ser trocada no build:
 
@@ -90,9 +92,9 @@ VITE_MAIN_MICROFRONTEND_URL="https://..." npm run release
 ```
 
 A aplicação remota precisa permitir ser embutida
-(`XFrameOptionsMode.ALLOWALL`) e a URL `/a/macros/aflengenharia.com/...` exige
-sessão no Google Workspace do domínio. Requisitos, isolamento e diagnóstico
-estão em [`docs/MICROFRONTEND.md`](docs/MICROFRONTEND.md).
+(`XFrameOptionsMode.ALLOWALL`); conforme o acesso configurado na implantação, o
+iframe pode exigir sessão Google. Requisitos, isolamento e diagnóstico estão em
+[`docs/MICROFRONTEND.md`](docs/MICROFRONTEND.md).
 
 ## Build e publicação
 
