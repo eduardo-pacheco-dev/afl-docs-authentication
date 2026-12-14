@@ -9,9 +9,11 @@ import type {
   AuthUser,
   BootstrapInfo,
   ChangePasswordInput,
+  CreateManagedUserInput,
   ResetRequestResult,
   SignInInput,
   SignUpInput,
+  UpdateManagedUserInput,
   UpdateProfileInput,
 } from './types';
 
@@ -20,6 +22,7 @@ interface MockUser {
   name: string;
   email: string;
   provider: 'password' | 'google' | string;
+  role: 'admin' | 'member';
   status: string;
   createdAt: string;
   lastLoginAt: string | null;
@@ -73,6 +76,7 @@ function toPublicUser(user: MockUser): AuthUser {
     name: user.name,
     email: user.email,
     provider: user.provider,
+    role: user.role || 'member',
     status: user.status,
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt,
@@ -84,6 +88,23 @@ function findSessionUser(db: MockDb, token: string): MockUser | undefined {
   const userId = db.sessions[token];
   if (!userId) return undefined;
   return db.users.find((candidate) => candidate.id === userId);
+}
+
+function requireMockAdmin(db: MockDb, token: string): MockUser {
+  const user = findSessionUser(db, token);
+  if (!user || user.status !== 'active') {
+    throw new ApiError('session_expired', 'Sua sessão expirou. Entre novamente.');
+  }
+  if (user.role !== 'admin') {
+    throw new ApiError('forbidden', 'Acesso restrito a administradores.');
+  }
+  return user;
+}
+
+function countMockActiveAdmins(db: MockDb): number {
+  return db.users.filter(
+    (user) => user.role === 'admin' && user.status === 'active'
+  ).length;
 }
 
 function findUser(db: MockDb, email: string): MockUser | undefined {
@@ -104,7 +125,13 @@ function createSession(db: MockDb, user: MockUser): AuthSession {
 
 function createUser(
   db: MockDb,
-  data: { name: string; email: string; password: string; provider: 'password' | 'google' }
+  data: {
+    name: string;
+    email: string;
+    password: string;
+    provider: 'password' | 'google';
+    role?: 'admin' | 'member';
+  }
 ): MockUser {
   const now = new Date().toISOString();
   const user: MockUser = {
@@ -112,6 +139,7 @@ function createUser(
     name: data.name,
     email: data.email.trim().toLowerCase(),
     provider: data.provider,
+    role: data.role ?? (db.users.length === 0 ? 'admin' : 'member'),
     status: 'active',
     createdAt: now,
     lastLoginAt: now,
@@ -280,6 +308,148 @@ export const mockApi = {
     });
     writeDb(db);
     return { changed: true, user: toPublicUser(user) };
+  },
+
+  async listUsers(token: string): Promise<{ users: AuthUser[] }> {
+    await wait(250);
+    const db = readDb();
+    requireMockAdmin(db, token);
+    const users = db.users
+      .map(toPublicUser)
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    return { users };
+  },
+
+  async createManagedUser(
+    token: string,
+    input: CreateManagedUserInput
+  ): Promise<{ user: AuthUser }> {
+    await wait();
+    const db = readDb();
+    requireMockAdmin(db, token);
+
+    const name = input.name.trim().replace(/\s+/g, ' ');
+    const email = input.email.trim().toLowerCase();
+    if (name.split(' ').length < 2) {
+      throw new ApiError('invalid_name', 'Informe nome e sobrenome.');
+    }
+    if (findUser(db, email)) {
+      throw new ApiError('email_in_use', 'Já existe uma conta com este e-mail.');
+    }
+
+    const user = createUser(db, {
+      name,
+      email,
+      password: input.password,
+      provider: 'password',
+      role: input.role === 'admin' ? 'admin' : 'member',
+    });
+    writeDb(db);
+    return { user: toPublicUser(user) };
+  },
+
+  async updateManagedUser(
+    token: string,
+    userId: string,
+    input: UpdateManagedUserInput
+  ): Promise<{ user: AuthUser }> {
+    await wait();
+    const db = readDb();
+    const admin = requireMockAdmin(db, token);
+    const target = db.users.find((user) => user.id === userId);
+    if (!target) {
+      throw new ApiError('not_found', 'Usuário não encontrado.');
+    }
+
+    const name = input.name.trim().replace(/\s+/g, ' ');
+    const email = input.email.trim().toLowerCase();
+    if (name.split(' ').length < 2) {
+      throw new ApiError('invalid_name', 'Informe nome e sobrenome.');
+    }
+    if (
+      target.email !== email &&
+      db.users.some((user) => user.email === email && user.id !== target.id)
+    ) {
+      throw new ApiError('email_in_use', 'Já existe uma conta com este e-mail.');
+    }
+    if (target.email !== email && target.provider === 'google') {
+      throw new ApiError(
+        'email_locked_google',
+        'O e-mail de uma conta Google não pode ser alterado por aqui.'
+      );
+    }
+
+    const isSelf = target.id === admin.id;
+    if (isSelf && (input.role !== 'admin' || input.status !== 'active')) {
+      throw new ApiError(
+        'cannot_change_self',
+        'Você não pode remover seu próprio acesso de administrador.'
+      );
+    }
+
+    const wasActiveAdmin =
+      target.role === 'admin' && target.status === 'active';
+    const losesAdmin = input.role !== 'admin' || input.status !== 'active';
+    if (wasActiveAdmin && losesAdmin && countMockActiveAdmins(db) <= 1) {
+      throw new ApiError(
+        'last_admin',
+        'É necessário manter pelo menos um administrador ativo.'
+      );
+    }
+
+    target.name = name;
+    target.email = email;
+    target.role = input.role === 'admin' ? 'admin' : 'member';
+    target.status = input.status === 'disabled' ? 'disabled' : 'active';
+
+    if (target.status !== 'active') {
+      Object.keys(db.sessions).forEach((sessionToken) => {
+        if (db.sessions[sessionToken] === target.id) {
+          delete db.sessions[sessionToken];
+        }
+      });
+    }
+
+    writeDb(db);
+    return { user: toPublicUser(target) };
+  },
+
+  async deleteManagedUser(
+    token: string,
+    userId: string
+  ): Promise<{ deleted: boolean }> {
+    await wait();
+    const db = readDb();
+    const admin = requireMockAdmin(db, token);
+    const target = db.users.find((user) => user.id === userId);
+    if (!target) {
+      throw new ApiError('not_found', 'Usuário não encontrado.');
+    }
+    if (target.id === admin.id) {
+      throw new ApiError(
+        'cannot_delete_self',
+        'Você não pode excluir sua própria conta.'
+      );
+    }
+    if (
+      target.role === 'admin' &&
+      target.status === 'active' &&
+      countMockActiveAdmins(db) <= 1
+    ) {
+      throw new ApiError(
+        'last_admin',
+        'É necessário manter pelo menos um administrador ativo.'
+      );
+    }
+
+    Object.keys(db.sessions).forEach((sessionToken) => {
+      if (db.sessions[sessionToken] === target.id) {
+        delete db.sessions[sessionToken];
+      }
+    });
+    db.users = db.users.filter((user) => user.id !== target.id);
+    writeDb(db);
+    return { deleted: true };
   },
 
   async resetPassword(token: string, password: string): Promise<{ email: string }> {

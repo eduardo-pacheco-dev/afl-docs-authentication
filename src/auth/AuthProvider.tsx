@@ -15,8 +15,10 @@ import type {
   AuthUser,
   BootstrapInfo,
   ChangePasswordInput,
+  CreateManagedUserInput,
   SignInInput,
   SignUpInput,
+  UpdateManagedUserInput,
   UpdateProfileInput,
 } from '../lib/types';
 
@@ -70,6 +72,13 @@ interface AuthContextValue {
   signInWithGoogle(credential?: string): Promise<void>;
   updateProfile(input: UpdateProfileInput): Promise<void>;
   changePassword(input: ChangePasswordInput): Promise<void>;
+  listUsers(): Promise<AuthUser[]>;
+  createManagedUser(input: CreateManagedUserInput): Promise<AuthUser>;
+  updateManagedUser(
+    userId: string,
+    input: UpdateManagedUserInput
+  ): Promise<AuthUser>;
+  deleteManagedUser(userId: string): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -179,6 +188,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [token]
   );
 
+  const requireToken = useCallback(() => {
+    if (!token) {
+      throw new ApiError('session_expired', 'Sua sessão expirou. Entre novamente.');
+    }
+    return token;
+  }, [token]);
+
+  const listUsers = useCallback(async () => {
+    const { users } = await api.listUsers(requireToken());
+    return users;
+  }, [requireToken]);
+
+  const createManagedUser = useCallback(
+    async (input: CreateManagedUserInput) => {
+      const { user: created } = await api.createManagedUser(
+        requireToken(),
+        input
+      );
+      return created;
+    },
+    [requireToken]
+  );
+
+  const updateManagedUser = useCallback(
+    async (userId: string, input: UpdateManagedUserInput) => {
+      const { user: updated } = await api.updateManagedUser(
+        requireToken(),
+        userId,
+        input
+      );
+      setUser((current) =>
+        current && current.id === updated.id ? updated : current
+      );
+      return updated;
+    },
+    [requireToken]
+  );
+
+  const deleteManagedUser = useCallback(
+    async (userId: string) => {
+      await api.deleteManagedUser(requireToken(), userId);
+    },
+    [requireToken]
+  );
+
   const signOut = useCallback(async () => {
     const currentToken = token;
     dropToken();
@@ -205,6 +259,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       updateProfile,
       changePassword,
+      listUsers,
+      createManagedUser,
+      updateManagedUser,
+      deleteManagedUser,
       signOut,
     }),
     [
@@ -217,6 +275,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       updateProfile,
       changePassword,
+      listUsers,
+      createManagedUser,
+      updateManagedUser,
+      deleteManagedUser,
       signOut,
     ]
   );

@@ -7,6 +7,7 @@ import { SignUpPage } from './pages/SignUpPage';
 import { RecoveryPage } from './pages/RecoveryPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { UsersPage } from './pages/UsersPage';
 
 function FullScreenLoader() {
   return (
@@ -25,6 +26,13 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function AnonymousOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   if (status === 'authenticated') return <Navigate to="/perfil" replace />;
+  return <>{children}</>;
+}
+
+function RequireAdmin({ children }: { children: ReactNode }) {
+  const { status, user } = useAuth();
+  if (status !== 'authenticated') return <Navigate to="/signin" replace />;
+  if (user?.role !== 'admin') return <Navigate to="/perfil" replace />;
   return <>{children}</>;
 }
 
@@ -70,6 +78,15 @@ export default function App() {
       />
       <Route path="/conta" element={<Navigate to="/perfil" replace />} />
       <Route path="/profile" element={<Navigate to="/perfil" replace />} />
+      <Route
+        path="/usuarios"
+        element={
+          <RequireAdmin>
+            <UsersPage />
+          </RequireAdmin>
+        }
+      />
+      <Route path="/users" element={<Navigate to="/usuarios" replace />} />
       <Route
         path="*"
         element={

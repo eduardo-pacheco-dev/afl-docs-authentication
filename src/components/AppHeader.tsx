@@ -5,7 +5,13 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Logout, UserAvatar, UserProfile } from '@carbon/icons-react';
+import {
+  ChevronDown,
+  Logout,
+  UserAvatar,
+  UserMultiple,
+  UserProfile,
+} from '@carbon/icons-react';
 import { useAuth } from '../auth/AuthProvider';
 import { BrandGlyph } from './BrandGlyph';
 
@@ -102,6 +108,13 @@ export function AppHeader() {
     }
   };
 
+  const handleUsers = () => {
+    closeMenu();
+    if (location.pathname !== '/usuarios') {
+      navigate('/usuarios');
+    }
+  };
+
   const handleSignOut = async () => {
     if (signingOut) return;
     setSigningOut(true);
@@ -174,6 +187,18 @@ export function AppHeader() {
                 <UserProfile size={16} aria-hidden="true" />
                 <span>Perfil</span>
               </button>
+
+              {user.role === 'admin' ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="app-header__menu-item"
+                  onClick={handleUsers}
+                >
+                  <UserMultiple size={16} aria-hidden="true" />
+                  <span>Usuários</span>
+                </button>
+              ) : null}
 
               <button
                 type="button"

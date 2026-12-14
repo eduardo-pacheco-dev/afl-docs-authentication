@@ -5,9 +5,11 @@ import type {
   AuthUser,
   BootstrapInfo,
   ChangePasswordInput,
+  CreateManagedUserInput,
   ResetRequestResult,
   SignInInput,
   SignUpInput,
+  UpdateManagedUserInput,
   UpdateProfileInput,
 } from './types';
 
@@ -156,6 +158,45 @@ export const api = {
           payload
         )
       : mock(() => mockApi.changePassword(token, input));
+  },
+
+  listUsers(token: string): Promise<{ users: AuthUser[] }> {
+    return hasServerBridge()
+      ? callServer<{ users: AuthUser[] }>('apiListUsers', { token })
+      : mock(() => mockApi.listUsers(token));
+  },
+
+  createManagedUser(
+    token: string,
+    input: CreateManagedUserInput
+  ): Promise<{ user: AuthUser }> {
+    const payload = { token, ...input };
+    return hasServerBridge()
+      ? callServer<{ user: AuthUser }>('apiCreateManagedUser', payload)
+      : mock(() => mockApi.createManagedUser(token, input));
+  },
+
+  updateManagedUser(
+    token: string,
+    userId: string,
+    input: UpdateManagedUserInput
+  ): Promise<{ user: AuthUser }> {
+    const payload = { token, userId, ...input };
+    return hasServerBridge()
+      ? callServer<{ user: AuthUser }>('apiUpdateManagedUser', payload)
+      : mock(() => mockApi.updateManagedUser(token, userId, input));
+  },
+
+  deleteManagedUser(
+    token: string,
+    userId: string
+  ): Promise<{ deleted: boolean }> {
+    return hasServerBridge()
+      ? callServer<{ deleted: boolean }>('apiDeleteManagedUser', {
+          token,
+          userId,
+        })
+      : mock(() => mockApi.deleteManagedUser(token, userId));
   },
 
   resetPassword(token: string, password: string): Promise<{ email: string }> {

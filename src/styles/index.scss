@@ -8,6 +8,7 @@
 @use 'auth';
 @use 'app-header';
 @use 'profile';
+@use 'users';
 
 :root {
   --app-font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;

@@ -14,19 +14,13 @@ import { useAuth } from '../auth/AuthProvider';
 import { AppHeader } from '../components/AppHeader';
 import { FormError } from '../components/FormAlert';
 import { errorMessage } from '../lib/errors';
-import { formatDateTime } from '../lib/format';
+import { formatDateTime, splitFullName } from '../lib/format';
 import {
   validateEmail,
   validateName,
   validatePassword,
   validatePasswordConfirmation,
 } from '../lib/validation';
-
-function splitName(fullName: string): { firstName: string; lastName: string } {
-  const parts = fullName.trim().split(/\s+/);
-  const firstName = parts.shift() ?? '';
-  return { firstName, lastName: parts.join(' ') };
-}
 
 export function ProfilePage() {
   const { user, updateProfile, changePassword } = useAuth();
@@ -52,7 +46,7 @@ export function ProfilePage() {
   const isGoogle = user.provider === 'google';
 
   const openProfileModal = () => {
-    const parts = splitName(user.name);
+    const parts = splitFullName(user.name);
     setFirstName(parts.firstName);
     setLastName(parts.lastName);
     setEmail(user.email);

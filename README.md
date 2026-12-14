@@ -2,7 +2,8 @@
 
 Aplicação de autenticação para o **AFL Docs**: cadastro, login, recuperação e
 redefinição de senha, **edição de perfil** (nome, sobrenome e e-mail),
-**alteração de senha** e **SSO com Google**. A interface usa **React +
+**alteração de senha**, **gerenciamento de usuários** por administradores e
+**SSO com Google**. A interface usa **React +
 IBM Carbon Design System** com a fonte **IBM Plex**, e o backend é uma
 **Web App do Google Apps Script** com persistência em **Google Sheets**.
 
@@ -122,6 +123,7 @@ Configurações do projeto → **Propriedades do script**:
 | `GOOGLE_CLIENT_ID` | para SSO web| Client ID OAuth **Web** usado pelo Google Identity Services.              |
 | `GOOGLE_CLIENT_IDS`| para SSO app| Client IDs OAuth **Android/iOS**, separados por vírgula.                  |
 | `RESET_LINK_BASE`  | não         | Base do link de recuperação (ex.: `afldocs://reset`) para deep link.      |
+| `ADMIN_EMAILS`     | para admin  | E-mails de administradores, separados por vírgula (bootstrap do papel).   |
 | `DEV_MODE`         | não         | `true` devolve `devToken` na recuperação de senha. **Nunca use em produção.** |
 | `APP_NAME`         | não         | Nome exibido na interface (padrão: `AFL Docs`).                           |
 
@@ -178,6 +180,7 @@ A planilha (`SPREADSHEET_ID`) é criada automaticamente com três abas:
 | `created_at`    | ISO 8601                                      |
 | `updated_at`    | ISO 8601                                      |
 | `last_login_at` | ISO 8601                                      |
+| `role`          | `admin` ou `member` (migrado automaticamente) |
 
 **Sessions**: `token_hash`, `user_id`, `created_at`, `expires_at`
 
@@ -202,6 +205,31 @@ A planilha (`SPREADSHEET_ID`) é criada automaticamente com três abas:
 - **Sessão**: token aleatório de 64 caracteres hex, persistido como hash. O
   cliente guarda o token em `localStorage` (lembrar) ou `sessionStorage`.
 
+## Administração de usuários
+
+Usuários com papel `admin` veem o item **Usuários** no menu da conta. Para
+habilitar o primeiro administrador, defina `ADMIN_EMAILS` com o e-mail da sua
+conta (separados por vírgula para vários) nas propriedades do script e recarregue
+o app. O papel é recalculado no `me` e a coluna `role` é criada automaticamente
+na planilha.
+
+Na tela **Usuários** é possível:
+
+- buscar por nome ou e-mail;
+- criar uma conta com nome, sobrenome, e-mail, senha inicial e papel;
+- editar nome, e-mail, papel e status;
+- excluir a conta.
+
+Proteções aplicadas no servidor:
+
+- você não pode excluir a própria conta;
+- não é possível remover ou desativar o último administrador ativo;
+- o e-mail de contas Google não é editável por aqui;
+- desativar ou excluir uma conta encerra todas as sessões dela.
+
+A exclusão é definitiva (remove a linha da planilha). O CRUD administrativo está
+disponível apenas na interface web, via `google.script.run`.
+
 ## API do servidor
 
 Todas as chamadas usam `google.script.run` e retornam
@@ -219,6 +247,10 @@ Todas as chamadas usam `google.script.run` e retornam
 | `apiResetPassword`        | `{ token, password }`| `{ email }`                      |
 | `apiMe`                   | `{ token }`          | `{ user }`                       |
 | `apiSignOut`              | `{ token }`          | `{ signedOut }`                  |
+| `apiListUsers`            | `{ token }`          | `{ users }` (somente admin)      |
+| `apiCreateManagedUser`    | `{ token, name, email, password, role }` | `{ user }`      |
+| `apiUpdateManagedUser`    | `{ token, userId, name, email, role, status }` | `{ user }` |
+| `apiDeleteManagedUser`    | `{ token, userId }`  | `{ deleted }`                    |
 
 Para o app mobile, as mesmas operações estão disponíveis via `doPost` em JSON
 (`action` + `payload`), com o mesmo envelope — veja

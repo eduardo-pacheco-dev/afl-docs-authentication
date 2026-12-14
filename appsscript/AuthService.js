@@ -47,6 +47,7 @@ var AuthService = {
         createdAt: now,
         updatedAt: now,
         lastLoginAt: now,
+        role: 'member',
       };
       insertUser_(user);
       return startSession_(user);
@@ -132,6 +133,7 @@ var AuthService = {
           createdAt: now,
           updatedAt: now,
           lastLoginAt: now,
+          role: 'member',
         };
         insertUser_(user);
       }
@@ -230,6 +232,180 @@ var AuthService = {
       deleteOtherSessionsForUser_(user.id, session.tokenHash);
 
       return ok_({ changed: true, user: publicUser_(user) });
+    });
+  },
+
+  listUsers: function (payload) {
+    var context = adminContext_(payload.token);
+    if (context.error) return context.error;
+
+    var users = readUsers_().map(publicUser_);
+    users.sort(function (a, b) {
+      return a.name.localeCompare(b.name, 'pt-BR');
+    });
+    return ok_({ users: users });
+  },
+
+  createManagedUser: function (payload) {
+    var context = adminContext_(payload.token);
+    if (context.error) return context.error;
+
+    var name = normalizeName_(payload.name);
+    var email = normalizeEmail_(payload.email);
+    var password = String(payload.password || '');
+    var role = payload.role === 'admin' ? 'admin' : 'member';
+
+    if (name.split(' ').length < 2 || name.length > 120) {
+      return fail_('invalid_name', 'Informe nome e sobrenome.');
+    }
+    if (!isValidEmail_(email)) {
+      return fail_('invalid_email', 'Informe um e-mail válido.');
+    }
+    var passwordIssue = passwordError_(password);
+    if (passwordIssue) {
+      return fail_(passwordIssue.code, passwordIssue.message);
+    }
+    if (adminEmails_().indexOf(email) !== -1) {
+      role = 'admin';
+    }
+
+    return withLock_(function () {
+      if (findUserByEmail_(email)) {
+        return fail_('email_in_use', 'Já existe uma conta com este e-mail.');
+      }
+
+      var now = nowIso_();
+      var user = {
+        id: Utilities.getUuid(),
+        name: name,
+        email: email,
+        passwordHash: hashPassword_(
+          password,
+          makeSalt_(),
+          APP_DEFAULTS.hashIterations
+        ),
+        provider: 'password',
+        status: 'active',
+        createdAt: now,
+        updatedAt: now,
+        lastLoginAt: null,
+        role: role,
+      };
+      insertUser_(user);
+      return ok_({ user: publicUser_(user) });
+    });
+  },
+
+  updateManagedUser: function (payload) {
+    var context = adminContext_(payload.token);
+    if (context.error) return context.error;
+
+    var userId = String(payload.userId || '').trim();
+    var name = normalizeName_(payload.name);
+    var email = normalizeEmail_(payload.email);
+    var role = payload.role === 'admin' ? 'admin' : 'member';
+    var status = payload.status === 'disabled' ? 'disabled' : 'active';
+
+    if (!userId) {
+      return fail_('not_found', 'Usuário não encontrado.');
+    }
+    if (name.split(' ').length < 2 || name.length > 120) {
+      return fail_('invalid_name', 'Informe nome e sobrenome.');
+    }
+    if (!isValidEmail_(email)) {
+      return fail_('invalid_email', 'Informe um e-mail válido.');
+    }
+    if (adminEmails_().indexOf(email) !== -1) {
+      role = 'admin';
+    }
+
+    return withLock_(function () {
+      var target = findUserById_(userId);
+      if (!target) {
+        return fail_('not_found', 'Usuário não encontrado.');
+      }
+
+      if (target.email !== email) {
+        if (target.provider === 'google') {
+          return fail_(
+            'email_locked_google',
+            'O e-mail de uma conta Google não pode ser alterado por aqui.'
+          );
+        }
+        var existing = findUserByEmail_(email);
+        if (existing && existing.id !== target.id) {
+          return fail_('email_in_use', 'Já existe uma conta com este e-mail.');
+        }
+      }
+
+      var isSelf = target.id === context.user.id;
+      if (isSelf && (role !== 'admin' || status !== 'active')) {
+        return fail_(
+          'cannot_change_self',
+          'Você não pode remover seu próprio acesso de administrador.'
+        );
+      }
+
+      var wasActiveAdmin =
+        target.status === 'active' && roleForUser_(target) === 'admin';
+      var losesAdmin = role !== 'admin' || status !== 'active';
+      if (wasActiveAdmin && losesAdmin && countActiveAdmins_() <= 1) {
+        return fail_(
+          'last_admin',
+          'É necessário manter pelo menos um administrador ativo.'
+        );
+      }
+
+      target.name = name;
+      target.email = email;
+      target.role = role;
+      target.status = status;
+      target.updatedAt = nowIso_();
+      updateUser_(target);
+
+      if (status !== 'active') {
+        deleteSessionsForUser_(target.id);
+      }
+
+      return ok_({ user: publicUser_(target) });
+    });
+  },
+
+  deleteManagedUser: function (payload) {
+    var context = adminContext_(payload.token);
+    if (context.error) return context.error;
+
+    var userId = String(payload.userId || '').trim();
+    if (!userId) {
+      return fail_('not_found', 'Usuário não encontrado.');
+    }
+
+    return withLock_(function () {
+      var target = findUserById_(userId);
+      if (!target) {
+        return fail_('not_found', 'Usuário não encontrado.');
+      }
+      if (target.id === context.user.id) {
+        return fail_(
+          'cannot_delete_self',
+          'Você não pode excluir sua própria conta.'
+        );
+      }
+      if (
+        target.status === 'active' &&
+        roleForUser_(target) === 'admin' &&
+        countActiveAdmins_() <= 1
+      ) {
+        return fail_(
+          'last_admin',
+          'É necessário manter pelo menos um administrador ativo.'
+        );
+      }
+
+      deleteSessionsForUser_(target.id);
+      deleteResetsForUser_(target.id);
+      deleteUserById_(target.id);
+      return ok_({ deleted: true });
     });
   },
 
@@ -359,11 +535,55 @@ function publicUser_(user) {
     name: user.name,
     email: user.email,
     provider: user.provider || 'password',
+    role: roleForUser_(user),
     status: user.status,
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt,
     hasPassword: !!user.passwordHash,
   };
+}
+
+function roleForUser_(user) {
+  if (!user) return 'member';
+  var email = normalizeEmail_(user.email);
+  if (email && adminEmails_().indexOf(email) !== -1) return 'admin';
+  return user.role === 'admin' ? 'admin' : 'member';
+}
+
+/**
+ * Valida a sessão e exige papel de administrador.
+ * @returns {{user: object, session: object}|{error: object}}
+ */
+function adminContext_(token) {
+  var session = findValidSessionByToken_(token);
+  if (!session) {
+    return {
+      error: fail_('session_expired', 'Sua sessão expirou. Entre novamente.'),
+    };
+  }
+  var user = findUserById_(session.userId);
+  if (!user || user.status !== 'active') {
+    return {
+      error: fail_('session_expired', 'Sua sessão expirou. Entre novamente.'),
+    };
+  }
+  if (roleForUser_(user) !== 'admin') {
+    return {
+      error: fail_('forbidden', 'Acesso restrito a administradores.'),
+    };
+  }
+  return { user: user, session: session };
+}
+
+function countActiveAdmins_() {
+  var users = readUsers_();
+  var count = 0;
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].status === 'active' && roleForUser_(users[i]) === 'admin') {
+      count++;
+    }
+  }
+  return count;
 }
 
 function findValidSessionByToken_(token) {

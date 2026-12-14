@@ -317,6 +317,8 @@ não há suporte a CORS:
   acesso à planilha e o Google Sheets permanece privado.
 - O `apiVersion` atual é `1`; mudanças serão aditivas. Sempre valide `ok` e
   `error.code` em vez de mensagens.
+- O objeto `user` inclui `role` (`admin` ou `member`). A administração de
+  usuários (CRUD) está disponível apenas na interface web.
 
 ## Checklist de integração
 

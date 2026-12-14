@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: AFL Docs — Authentication API
-  version: 1.1.0
+  version: 1.2.0
   summary: Autenticação para a interface web e aplicativos mobile
   description: |
     API HTTP JSON do backend de autenticação do AFL Docs, hospedada em uma
@@ -165,6 +165,7 @@ paths:
                         name: Ana Souza
                         email: ana@empresa.com
                         provider: password
+                        role: member
                         status: active
                         createdAt: '2026-12-13T19:44:00.000Z'
                         lastLoginAt: '2026-12-13T23:21:03.390Z'
@@ -761,6 +762,7 @@ components:
         - name
         - email
         - provider
+        - role
         - status
         - createdAt
         - lastLoginAt
@@ -779,6 +781,12 @@ components:
           enum:
             - password
             - google
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+          description: Papel de acesso do usuário.
         status:
           type: string
           enum:

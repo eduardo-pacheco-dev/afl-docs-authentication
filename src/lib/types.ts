@@ -3,6 +3,7 @@ export interface AuthUser {
   name: string;
   email: string;
   provider: 'password' | 'google' | string;
+  role: 'admin' | 'member';
   status: string;
   createdAt: string;
   lastLoginAt: string | null;
@@ -41,6 +42,20 @@ export interface UpdateProfileInput {
 export interface ChangePasswordInput {
   currentPassword: string;
   newPassword: string;
+}
+
+export interface CreateManagedUserInput {
+  name: string;
+  email: string;
+  password: string;
+  role: 'admin' | 'member';
+}
+
+export interface UpdateManagedUserInput {
+  name: string;
+  email: string;
+  role: 'admin' | 'member';
+  status: 'active' | 'disabled';
 }
 
 export interface ResetRequestResult {

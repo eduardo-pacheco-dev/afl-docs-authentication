@@ -22,6 +22,7 @@ var SHEETS = {
       'created_at',
       'updated_at',
       'last_login_at',
+      'role',
     ],
   },
   sessions: {
@@ -72,11 +73,34 @@ function getSheet_(key) {
   if (!sheet) {
     sheet = spreadsheet.insertSheet(definition.name);
   }
+
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, definition.columns.length).setValues([definition.columns]);
     sheet.getRange(1, 1, 1, definition.columns.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+    return sheet;
   }
+
+  // Migração aditiva: adiciona colunas novas ao final sem perder dados.
+  var lastColumn = sheet.getLastColumn();
+  var headers =
+    lastColumn > 0
+      ? sheet.getRange(1, 1, 1, lastColumn).getValues()[0]
+      : [];
+  var missing = [];
+  for (var i = 0; i < definition.columns.length; i++) {
+    if (headers.indexOf(definition.columns[i]) === -1) {
+      missing.push(definition.columns[i]);
+    }
+  }
+  if (missing.length) {
+    var startColumn = Math.max(lastColumn, 0) + 1;
+    sheet
+      .getRange(1, startColumn, 1, missing.length)
+      .setValues([missing])
+      .setFontWeight('bold');
+  }
+
   return sheet;
 }
 
@@ -94,6 +118,7 @@ function rowToUser_(row, rowIndex) {
     createdAt: toIso_(row[6]),
     updatedAt: toIso_(row[7]),
     lastLoginAt: row[8] ? toIso_(row[8]) : null,
+    role: String(row[9] || 'member'),
   };
 }
 
@@ -142,6 +167,7 @@ function insertUser_(user) {
     user.createdAt,
     user.updatedAt,
     user.lastLoginAt || '',
+    user.role || 'member',
   ]);
   return user;
 }
@@ -159,9 +185,17 @@ function updateUser_(user) {
       user.createdAt,
       user.updatedAt,
       user.lastLoginAt || '',
+      user.role || 'member',
     ],
   ]);
   return user;
+}
+
+function deleteUserById_(userId) {
+  var user = findUserById_(userId);
+  if (!user || !user.row) return false;
+  getSheet_('users').deleteRow(user.row);
+  return true;
 }
 
 /* ----------------------------- Sessions ----------------------------- */

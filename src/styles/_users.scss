@@ -1,0 +1,101 @@
+/* ---------------------------------------------------------------- */
+/* Administração de usuários                                         */
+/* ---------------------------------------------------------------- */
+
+.users-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--cds-background);
+}
+
+.users-main {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 2.5rem) 4rem;
+}
+
+.users-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.users-title {
+  margin: 0 0 0.5rem;
+  color: var(--cds-text-primary);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.users-lede {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.users-create-button {
+  flex: none;
+}
+
+.users-notice {
+  max-width: 100%;
+  margin-bottom: 1rem;
+}
+
+.users-loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 0;
+}
+
+.users-table {
+  margin-top: 0.5rem;
+}
+
+.users-table .cds--data-table-content {
+  overflow-x: auto;
+}
+
+.users-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.125rem;
+}
+
+.users-empty-cell {
+  color: var(--cds-text-secondary);
+  text-align: center;
+}
+
+.users-modal-hint {
+  margin: 0 0 1rem;
+  color: var(--cds-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.users-delete-text {
+  margin: 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 42rem) {
+  .users-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .users-create-button {
+    width: 100%;
+  }
+}

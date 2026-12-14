@@ -38,6 +38,26 @@ function googleClientId_() {
 }
 
 /**
+ * E-mails promovidos a administrador (separados por vírgula).
+ * Funciona como override de bootstrap, mesmo que a coluna `role` diga member.
+ *
+ * @returns {string[]}
+ */
+function adminEmails_() {
+  var raw = String(getProp_('ADMIN_EMAILS') || '');
+  var seen = {};
+  var emails = [];
+  var parts = raw.split(',');
+  for (var i = 0; i < parts.length; i++) {
+    var email = normalizeEmail_(parts[i]);
+    if (!email || seen[email]) continue;
+    seen[email] = true;
+    emails.push(email);
+  }
+  return emails;
+}
+
+/**
  * Client IDs aceitos na validação de ID tokens do Google.
  * Use GOOGLE_CLIENT_ID para o cliente Web (GIS) e GOOGLE_CLIENT_IDS para
  * clientes Android/iOS adicionais, separados por vírgula.

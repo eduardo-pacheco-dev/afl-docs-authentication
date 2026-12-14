@@ -72,6 +72,22 @@ function apiChangePassword(payload) {
   return runApi_('changePassword', payload);
 }
 
+function apiListUsers(payload) {
+  return runApi_('listUsers', payload);
+}
+
+function apiCreateManagedUser(payload) {
+  return runApi_('createManagedUser', payload);
+}
+
+function apiUpdateManagedUser(payload) {
+  return runApi_('updateManagedUser', payload);
+}
+
+function apiDeleteManagedUser(payload) {
+  return runApi_('deleteManagedUser', payload);
+}
+
 function apiRequestPasswordReset(payload) {
   return runApi_('requestPasswordReset', payload);
 }
@@ -125,6 +141,7 @@ function setupApp() {
     'GOOGLE_CLIENT_ID = ' + (googleClientId_() || '(não definido)'),
     'GOOGLE_CLIENT_IDS = ' + (getProp_('GOOGLE_CLIENT_IDS') || '(não definido)'),
     'RESET_LINK_BASE  = ' + (resetLinkBase_() || '(não definido)'),
+    'ADMIN_EMAILS     = ' + (getProp_('ADMIN_EMAILS') || '(não definido)'),
     'DEV_MODE         = ' + String(isDevMode_()),
     '',
     'API mobile (POST na URL /exec):',

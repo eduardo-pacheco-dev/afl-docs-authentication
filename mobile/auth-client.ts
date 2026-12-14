@@ -23,6 +23,8 @@ export interface AuthUser {
   name: string;
   email: string;
   provider: 'password' | 'google' | string;
+  /** Papel de acesso: administrador ou membro. */
+  role: 'admin' | 'member';
   status: string;
   createdAt: string;
   lastLoginAt: string | null;
