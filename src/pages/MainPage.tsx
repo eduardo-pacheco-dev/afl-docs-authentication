@@ -5,6 +5,7 @@ import {
   isMicrofrontendMessageOrigin,
   MAIN_MICROFRONTEND_URL,
   resolveMicrofrontendUrl,
+  toEmbeddableAppsScriptUrl,
   withShellEmbedFlag,
 } from '../config/microfrontend';
 
@@ -103,7 +104,11 @@ export function MainPage() {
 
       dispatch({
         type: 'open',
-        tab: { id: createTabId(), url, title },
+        tab: {
+          id: createTabId(),
+          url,
+          title,
+        },
       });
     };
 
@@ -201,7 +206,7 @@ export function MainPage() {
           >
             <iframe
               className="microfrontend-frame"
-              src={withShellEmbedFlag(tab.url)}
+              src={withShellEmbedFlag(toEmbeddableAppsScriptUrl(tab.url))}
               title={`AFL Engenharia — ${tab.title}`}
               allow="clipboard-read; clipboard-write; fullscreen"
               allowFullScreen

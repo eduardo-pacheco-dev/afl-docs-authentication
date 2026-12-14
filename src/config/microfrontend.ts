@@ -16,6 +16,30 @@ export const MAIN_MICROFRONTEND_URL =
 
 const BASE_URL = new URL(MAIN_MICROFRONTEND_URL);
 const ALLOWED_APP_PATH_PREFIXES = ['/macros/s/', '/a/macros/'];
+const DOMAIN_APP_PATH = /^\/a\/macros\/[^/]+\/s\/([^/]+)(\/.*)?$/;
+
+/**
+ * Converte URLs de implantação de domínio
+ * (/a/macros/<dominio>/s/<deployment>/exec) para a URL genérica do mesmo
+ * deployment (/macros/s/<deployment>/exec). O acesso continua sendo definido
+ * pela implantação (DOMAIN), mas a URL genérica tende a preservar melhor a
+ * sessão Google quando carregada no iframe do shell.
+ */
+export function toEmbeddableAppsScriptUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value, BASE_URL);
+  } catch {
+    return value;
+  }
+
+  const match = url.pathname.match(DOMAIN_APP_PATH);
+  if (match) {
+    url.pathname = `/macros/s/${match[1]}${match[2] || ''}`;
+  }
+
+  return url.href;
+}
 
 /**
  * Valida URLs que podem ser abertas em abas do shell.

@@ -72,6 +72,11 @@ A barra abaixo do header mantém uma aba fixa **Plataforma** e cria novas abas
 quando o microfrontend solicita. Cada aba tem seu próprio `iframe`; abas
 inativas ficam ocultas, preservando o estado da página.
 
+URLs de implantação de domínio (`/a/macros/<dominio>/s/<id>/...`) são convertidas
+para a URL genérica do mesmo deployment (`/macros/s/<id>/...`) antes de carregar
+no iframe. O acesso continua definido pela implantação (`DOMAIN`), mas a URL
+genérica tende a preservar melhor a sessão Google no iframe.
+
 O shell adiciona **`afl_shell=1`** à URL de cada iframe. O app remoto deve usar
 esse parâmetro (ou `window.__AFL_SHELL_EMBED__`, injetado pelo backend) para
 ativar a interceptação; fora do shell, mantenha o comportamento normal de links.

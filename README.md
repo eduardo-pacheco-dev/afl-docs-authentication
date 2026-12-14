@@ -81,7 +81,9 @@ recomeçar do zero, apague a chave `afl-docs-auth.mock.v1` do `localStorage`.
 
 Após o login, a rota **`/inicio`** carrega a plataforma em um `iframe`, mantendo
 o header do shell com perfil, administração e logout. A plataforma abre em abas
-internas e o app remoto pode solicitar novas abas via `postMessage`.
+internas e o app remoto pode solicitar novas abas via `postMessage`. URLs de
+domínio são normalizadas para a URL genérica do deployment antes de carregar no
+iframe, preservando o acesso `DOMAIN`.
 
 A URL padrão está em `src/config/microfrontend.ts` e pode ser trocada no build:
 
